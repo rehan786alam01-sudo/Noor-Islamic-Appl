@@ -1,287 +1,237 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import '../data/learning_data.dart';
 import '../services/voice_service.dart';
 import '../widgets/cartoon_buddy.dart';
-import 'fun_game_screen.dart';
 
-class HomeLearnScreen extends StatefulWidget {
-  const HomeLearnScreen({super.key});
+class FunGameScreen extends StatefulWidget {
+  final bool isHindi;
+  final AppCategory category;
+  final VoiceService voiceService;
+
+  const FunGameScreen({
+    super.key,
+    required this.isHindi,
+    required this.category,
+    required this.voiceService,
+  });
 
   @override
-  State<HomeLearnScreen> createState() => _HomeLearnScreenState();
+  State<FunGameScreen> createState() => _FunGameScreenState();
 }
 
-class _HomeLearnScreenState extends State<HomeLearnScreen> {
-  final VoiceService _voiceService = VoiceService();
-  bool _isHindi = true;
-  AppCategory _category = AppCategory.alphabets;
+class _FunGameScreenState extends State<FunGameScreen> {
+  final Random _random = Random();
+  late LearningItem _targetItem;
+  late List<LearningItem> _options;
+  int _score = 0;
   CartoonMood _mood = CartoonMood.idle;
-  String _buddyMessage = 'नमस्ते! किसी कार्ड को छूओ, मैं बोलकर बताऊँगा!';
-  String? _activeKey;
+  late String _buddyMessage;
+  bool _isLocked = false;
+
+  List<LearningItem> get _pool =>
+      LearningData.getItems(isHindi: widget.isHindi, category: widget.category);
+
+  String _choiceText(LearningItem item) {
+    if (widget.category == AppCategory.addition && item.answerBadge != null) {
+      return item.answerBadge!;
+    }
+    if (widget.category == AppCategory.world) {
+      return item.title;
+    }
+    return item.badge;
+  }
 
   @override
   void initState() {
     super.initState();
-    _voiceService.init();
+    _buddyMessage = widget.isHindi
+        ? 'सही जवाब छूओ और स्टार पाओ!'
+        : 'Tap the right answer and win stars!';
+    _setupRound(announce: true);
   }
 
-  @override
-  void dispose() {
-    _voiceService.dispose();
-    super.dispose();
-  }
+  void _setupRound({required bool announce}) {
+    final List<LearningItem> copy = List<LearningItem>.from(_pool)..shuffle(_random);
+    _targetItem = copy.first;
+    _options = copy.take(3).toList()..shuffle(_random);
+    _isLocked = false;
 
-  List<LearningItem> get _currentItems =>
-      LearningData.getItems(isHindi: _isHindi, category: _category);
+    String question;
+    if (widget.category == AppCategory.addition) {
+      question = widget.isHindi
+          ? '${_targetItem.badge} कितना होगा?'
+          : 'How much is ${_targetItem.badge}?';
+    } else if (widget.category == AppCategory.numbers) {
+      question = widget.isHindi
+          ? 'यह कितने हैं? सही गिनती छूओ!'
+          : 'Count and tap the right number!';
+    } else if (widget.category == AppCategory.world) {
+      question = widget.isHindi
+          ? 'यह कौन है? सही नाम छूओ!'
+          : 'Tap the right name for this picture!';
+    } else {
+      question = widget.isHindi
+          ? '${_targetItem.title} किससे शुरू होता है?'
+          : 'Which letter starts ${_targetItem.title}?';
+    }
 
-  String _categoryLabel(AppCategory cat) {
-    switch (cat) {
-      case AppCategory.alphabets:
-        return _isHindi ? 'अक्षर' : 'ABC';
-      case AppCategory.numbers:
-        return _isHindi ? 'गिनती' : '1–10';
-      case AppCategory.addition:
-        return _isHindi ? 'जोड़' : 'Add +';
-      case AppCategory.world:
-        return _isHindi ? 'दुनिया' : 'World';
+    setState(() {
+      _mood = CartoonMood.speaking;
+      _buddyMessage = question;
+    });
+
+    if (announce) {
+      widget.voiceService.speak(question, isHindi: widget.isHindi);
     }
   }
 
-  void _switchLanguage(bool hindi) {
-    setState(() {
-      _isHindi = hindi;
-      _activeKey = null;
-      _mood = CartoonMood.speaking;
-      _buddyMessage = _isHindi
-          ? 'अब हिंदी में सीखते हैं! किसी कार्ड को छूओ!'
-          : 'Now learning in English! Tap any card!';
-    });
-    _voiceService.speak(_buddyMessage, isHindi: _isHindi);
-  }
+  Future<void> _handleChoice(LearningItem chosen) async {
+    if (_isLocked) return;
 
-  void _switchCategory(AppCategory newCategory) {
-    setState(() {
-      _category = newCategory;
-      _activeKey = null;
-      _mood = CartoonMood.speaking;
-      _buddyMessage = _isHindi
-          ? '${_categoryLabel(newCategory)} शुरू करते हैं!'
-          : 'Let us learn ${_categoryLabel(newCategory)}!';
-    });
-    _voiceService.speak(_buddyMessage, isHindi: _isHindi);
-  }
+    if (_choiceText(chosen) == _choiceText(_targetItem)) {
+      setState(() {
+        _isLocked = true;
+        _score += 1;
+        _mood = CartoonMood.celebrating;
+        final List<String> lines = widget.isHindi
+            ? LearningData.hindiPraiseLines
+            : LearningData.englishPraiseLines;
+        _buddyMessage = lines[_random.nextInt(lines.length)];
+      });
 
-  Future<void> _onItemTap(LearningItem item) async {
-    setState(() {
-      _activeKey = '${item.badge}_${item.title}';
-      _mood = CartoonMood.speaking;
-      _buddyMessage = _isHindi
-          ? '${item.speakText} — बहुत बढ़िया!'
-          : '${item.speakText} — Awesome!';
-    });
-
-    await _voiceService.speak(item.speakText, isHindi: _isHindi);
-
-    if (!mounted) return;
-    setState(() {
-      _mood = CartoonMood.celebrating;
-    });
-  }
-
-  void _openFunGame() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => FunGameScreen(
-          isHindi: _isHindi,
-          category: _category,
-          voiceService: _voiceService,
-        ),
-      ),
-    );
+      await widget.voiceService.speakPraise(_buddyMessage, isHindi: widget.isHindi);
+      if (!mounted) return;
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      if (!mounted) return;
+      _setupRound(announce: true);
+    } else {
+      setState(() {
+        _mood = CartoonMood.encouraging;
+        _buddyMessage = widget.isHindi
+            ? 'कोई बात नहीं, फिर से ध्यान से देखो!'
+            : 'No worries, look closely and try again!';
+      });
+      await widget.voiceService.speak(_buddyMessage, isHindi: widget.isHindi);
+      if (!mounted) return;
+      setState(() {
+        _mood = CartoonMood.idle;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final String promptDisplay = widget.category == AppCategory.addition
+        ? '${_targetItem.badge} = ?'
+        : (widget.category == AppCategory.world ? _targetItem.visual : '${_targetItem.visual}  ${_targetItem.title}');
+
     return Scaffold(
       backgroundColor: const Color(0xFFFFF8E7),
       appBar: AppBar(
         backgroundColor: const Color(0xFFFF6B6B),
         foregroundColor: Colors.white,
-        title: const Text(
-          'Baby Kit',
-          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22),
+        title: Text(
+          widget.isHindi ? 'मज़ेदार खेल' : 'Fun Game',
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
-          TextButton.icon(
-            onPressed: _openFunGame,
-            style: TextButton.styleFrom(foregroundColor: Colors.white),
-            icon: const Icon(Icons.celebration),
-            label: Text(
-              _isHindi ? 'खेल' : 'Game',
-              style: const TextStyle(fontWeight: FontWeight.bold),
+          Center(
+            child: Container(
+              margin: const EdgeInsets.only(right: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.22),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Text(
+                '⭐ $_score',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
             ),
           ),
         ],
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _TopPillButton(
-                    label: 'हिंदी (अ–ह)',
-                    selected: _isHindi,
-                    activeColor: const Color(0xFF3A86FF),
-                    onTap: () => _switchLanguage(true),
-                  ),
+          CartoonBuddy(mood: _mood, message: _buddyMessage),
+          const SizedBox(height: 8),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.06),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _TopPillButton(
-                    label: 'English (A–Z)',
-                    selected: !_isHindi,
-                    activeColor: const Color(0xFF3A86FF),
-                    onTap: () => _switchLanguage(false),
+              ],
+            ),
+            child: Column(
+              children: [
+                Text(
+                  promptDisplay,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: widget.category == AppCategory.addition ? 40 : 34,
+                    fontWeight: FontWeight.w900,
+                    color: const Color(0xFF1F2937),
                   ),
                 ),
               ],
             ),
           ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            child: Row(
-              children: AppCategory.values.map((cat) {
-                final bool selected = _category == cat;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: _TopPillButton(
-                    label: _categoryLabel(cat),
-                    selected: selected,
-                    activeColor: const Color(0xFF06D6A0),
-                    onTap: () => _switchCategory(cat),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-          CartoonBuddy(mood: _mood, message: _buddyMessage),
+          const SizedBox(height: 18),
           Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.fromLTRB(12, 6, 12, 16),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 1.02,
-              ),
-              itemCount: _currentItems.length,
-              itemBuilder: (context, index) {
-                final LearningItem item = _currentItems[index];
-                final bool isSelected = _activeKey == '${item.badge}_${item.title}';
-
-                return InkWell(
-                  onTap: () => _onItemTap(item),
-                  borderRadius: BorderRadius.circular(22),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    decoration: BoxDecoration(
-                      color: item.cardColor,
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(
-                        color: isSelected ? Colors.white : Colors.transparent,
-                        width: 4,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: _options.map((item) {
+                  return Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: InkWell(
+                        onTap: () => _handleChoice(item),
+                        borderRadius: BorderRadius.circular(22),
+                        child: Container(
+                          height: 130,
+                          decoration: BoxDecoration(
+                            color: item.cardColor,
+                            borderRadius: BorderRadius.circular(22),
+                            boxShadow: [
+                              BoxShadow(
+                                color: item.cardColor.withOpacity(0.35),
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Text(
+                            _choiceText(item),
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 30,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: item.cardColor.withOpacity(0.32),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
                     ),
-                    padding: const EdgeInsets.all(10),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          item.badge,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 32,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            height: 1.05,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          item.visual,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 28),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          item.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+                  );
+                }).toList(),
+              ),
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _TopPillButton extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final Color activeColor;
-  final VoidCallback onTap;
-
-  const _TopPillButton({
-    required this.label,
-    required this.selected,
-    required this.activeColor,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-        decoration: BoxDecoration(
-          color: selected ? activeColor : Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: activeColor, width: 2),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
-            color: selected ? Colors.white : activeColor,
-          ),
-        ),
       ),
     );
   }
