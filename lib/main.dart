@@ -12,13 +12,13 @@ class BabyKitApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Baby Kit',
       debugShowCheckedModeBanner: false,
+      title: 'Baby Kit',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFFF6B6B)),
         useMaterial3: true,
+        colorSchemeSeed: const Color(0xFFFF6B6B),
       ),
-      home: const HomeLearnScreen(),
+      home: HomeLearnScreen(),
     );
   }
 }
