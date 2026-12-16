@@ -18,7 +18,7 @@ class BabyKitApp extends StatelessWidget {
         useMaterial3: true,
         colorSchemeSeed: const Color(0xFFFF6B6B),
       ),
-      home: const HomeLearnScreen(),
+      home: HomeLearnScreen(),
     );
   }
 }
