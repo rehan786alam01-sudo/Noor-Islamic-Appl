@@ -84,10 +84,10 @@ class _CartoonBuddyState extends State<CartoonBuddy>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: _badgeColor().withValues(alpha: 0.45), width: 2),
+        border: Border.all(color: _badgeColor().withOpacity(0.45), width: 2),
         boxShadow: [
           BoxShadow(
-            color: _badgeColor().withValues(alpha: 0.14),
+            color: _badgeColor().withOpacity(0.14),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -121,8 +121,8 @@ class _CartoonBuddyState extends State<CartoonBuddy>
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
                       colors: [
-                        _badgeColor().withValues(alpha: 0.22),
-                        _badgeColor().withValues(alpha: 0.08),
+                        _badgeColor().withOpacity(0.22),
+                        _badgeColor().withOpacity(0.08),
                       ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -157,7 +157,7 @@ class _CartoonBuddyState extends State<CartoonBuddy>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                   decoration: BoxDecoration(
-                    color: _badgeColor().withValues(alpha: 0.15),
+                    color: _badgeColor().withOpacity(0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -194,7 +194,6 @@ class _CartoonBuddyState extends State<CartoonBuddy>
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // प्यारी टोपी / बाल
         Container(
           width: 34,
           height: 10,
@@ -204,7 +203,6 @@ class _CartoonBuddyState extends State<CartoonBuddy>
           ),
         ),
         const SizedBox(height: 2),
-        // आँखें
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -214,7 +212,6 @@ class _CartoonBuddyState extends State<CartoonBuddy>
           ],
         ),
         const SizedBox(height: 4),
-        // मुस्कुराहट / बोलता मुँह
         Container(
           width: isHappyWide ? 24 : 18,
           height: isHappyWide ? 13 : 9,
