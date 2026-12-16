@@ -108,7 +108,7 @@ class _FunGameScreenState extends State<FunGameScreen> {
               margin: const EdgeInsets.only(right: 14),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.22),
+                color: Colors.white.withOpacity(0.22),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Text(
@@ -132,7 +132,7 @@ class _FunGameScreenState extends State<FunGameScreen> {
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
+                  color: Colors.black.withOpacity(0.06),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -175,7 +175,7 @@ class _FunGameScreenState extends State<FunGameScreen> {
                             borderRadius: BorderRadius.circular(22),
                             boxShadow: [
                               BoxShadow(
-                                color: item.cardColor.withValues(alpha: 0.35),
+                                color: item.cardColor.withOpacity(0.35),
                                 blurRadius: 8,
                                 offset: const Offset(0, 4),
                               ),
@@ -203,3 +203,4 @@ class _FunGameScreenState extends State<FunGameScreen> {
     );
   }
 }
+
