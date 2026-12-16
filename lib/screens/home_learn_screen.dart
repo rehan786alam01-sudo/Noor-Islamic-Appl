@@ -149,7 +149,7 @@ class _HomeLearnScreenState extends State<HomeLearnScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: item.cardColor.withValues(alpha: 0.32),
+                          color: item.cardColor.withOpacity(0.32),
                           blurRadius: 8,
                           offset: const Offset(0, 4),
                         ),
