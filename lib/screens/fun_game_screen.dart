@@ -286,5 +286,3 @@ class _TopPillButton extends StatelessWidget {
     );
   }
 }
-
-
