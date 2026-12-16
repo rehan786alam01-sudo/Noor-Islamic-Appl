@@ -28,6 +28,11 @@ jobs:
       - name: Create Android platform files if missing
         run: flutter create --platforms=android --project-name baby_kit .
 
+      - name: Set Android compileSdk to 36
+        run: |
+          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle || true
+          sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 36/' android/app/build.gradle || true
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -39,3 +44,4 @@ jobs:
         with:
           name: baby-kit-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+
