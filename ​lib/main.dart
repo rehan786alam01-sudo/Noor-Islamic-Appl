@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'data/islamic_data.dart';
 
@@ -898,15 +899,98 @@ class QuranAndQaidaTabView extends StatefulWidget {
 }
 
 class _QuranAndQaidaTabViewState extends State<QuranAndQaidaTabView> {
+  final FlutterTts _flutterTts = FlutterTts();
   int _lessonIndex = 0;
   bool _isAutoPlaying = false;
   bool _isRepeatEnabled = true;
+  bool _isSpeaking = false;
   Timer? _autoPlayTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _initTts();
+  }
+
+  Future<void> _initTts() async {
+    try {
+      await _flutterTts.setSpeechRate(0.42);
+      await _flutterTts.setPitch(1.0);
+      _flutterTts.setCompletionHandler(() {
+        if (mounted) {
+          setState(() {
+            _isSpeaking = false;
+          });
+        }
+      });
+      _flutterTts.setCancelHandler(() {
+        if (mounted) {
+          setState(() {
+            _isSpeaking = false;
+          });
+        }
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _speakText(String text, {bool preferArabic = false}) async {
+    final String clean = text.trim();
+    if (clean.isEmpty) return;
+    try {
+      await _flutterTts.stop();
+      if (preferArabic) {
+        try {
+          await _flutterTts.setLanguage('ar-SA');
+        } catch (_) {}
+      } else {
+        try {
+          await _flutterTts.setLanguage(
+            widget.language == AppLanguage.urduInDevanagari
+                ? 'hi-IN'
+                : 'en-US',
+          );
+        } catch (_) {}
+      }
+      if (mounted) {
+        setState(() {
+          _isSpeaking = true;
+        });
+      }
+      await _flutterTts.speak(clean);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _isSpeaking = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _stopSpeaking() async {
+    try {
+      await _flutterTts.stop();
+    } catch (_) {}
+    if (mounted) {
+      setState(() {
+        _isSpeaking = false;
+      });
+    }
+  }
 
   @override
   void dispose() {
     _autoPlayTimer?.cancel();
+    _flutterTts.stop();
     super.dispose();
+  }
+
+  void _speakCurrentLesson() {
+    final QaidaLesson current = IslamicData.qaidaLessons[_lessonIndex];
+    final bool isUrdu = widget.language == AppLanguage.urduInDevanagari;
+    final String spoken = isUrdu
+        ? '${current.nameUrduInDevanagari}। ${current.guideUrduInDevanagari}'
+        : '${current.nameEnglish}. ${current.guideEnglish}';
+    _speakText(spoken, preferArabic: false);
   }
 
   void _startAutoPlay() {
@@ -914,17 +998,20 @@ class _QuranAndQaidaTabViewState extends State<QuranAndQaidaTabView> {
     setState(() {
       _isAutoPlaying = true;
     });
-    _autoPlayTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+    _speakCurrentLesson();
+    _autoPlayTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (!mounted) return;
       final int total = IslamicData.qaidaLessons.length;
       if (_lessonIndex + 1 < total) {
         setState(() {
           _lessonIndex += 1;
         });
+        _speakCurrentLesson();
       } else if (_isRepeatEnabled) {
         setState(() {
           _lessonIndex = 0;
         });
+        _speakCurrentLesson();
       } else {
         _stopAutoPlay();
       }
@@ -933,6 +1020,7 @@ class _QuranAndQaidaTabViewState extends State<QuranAndQaidaTabView> {
 
   void _stopAutoPlay() {
     _autoPlayTimer?.cancel();
+    _stopSpeaking();
     setState(() {
       _isAutoPlaying = false;
     });
@@ -947,6 +1035,9 @@ class _QuranAndQaidaTabViewState extends State<QuranAndQaidaTabView> {
         _lessonIndex = 0;
       }
     });
+    if (_isAutoPlaying || _isSpeaking) {
+      _speakCurrentLesson();
+    }
   }
 
   void _prevLesson() {
@@ -958,6 +1049,9 @@ class _QuranAndQaidaTabViewState extends State<QuranAndQaidaTabView> {
         _lessonIndex = total - 1;
       }
     });
+    if (_isAutoPlaying || _isSpeaking) {
+      _speakCurrentLesson();
+    }
   }
 
   @override
@@ -970,8 +1064,8 @@ class _QuranAndQaidaTabViewState extends State<QuranAndQaidaTabView> {
       children: <Widget>[
         Text(
           isUrdu
-              ? 'क़ायदा / पढ़ना सीखें (ऑटो-प्ले व रिपीट)'
-              : 'Qaida & Reading Guide (Auto-Play & Repeat)',
+              ? 'क़ायदा व आवाज़ गाइड (ऑटो-प्ले व रिपीट)'
+              : 'Qaida & Voice Guide (Auto-Play & Repeat)',
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w800,
@@ -1029,7 +1123,32 @@ class _QuranAndQaidaTabViewState extends State<QuranAndQaidaTabView> {
                   color: NoorIslamApp.textSecondary,
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _isSpeaking ? _stopSpeaking : _speakCurrentLesson,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: NoorIslamApp.goldAccent,
+                        side: const BorderSide(color: NoorIslamApp.goldAccent),
+                      ),
+                      icon: Icon(
+                        _isSpeaking
+                            ? Icons.volume_off_rounded
+                            : Icons.volume_up_rounded,
+                      ),
+                      label: Text(
+                        _isSpeaking
+                            ? (isUrdu ? 'आवाज़ रोकें' : 'Stop Voice')
+                            : (isUrdu ? 'आवाज़ सुनें' : 'Listen'),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
               Row(
                 children: <Widget>[
                   IconButton.filledTonal(
@@ -1088,7 +1207,9 @@ class _QuranAndQaidaTabViewState extends State<QuranAndQaidaTabView> {
         ),
         const SizedBox(height: 20),
         Text(
-          isUrdu ? 'क़ुरआन सूरह व तर्जुमा' : 'Quran Surahs & Translation',
+          isUrdu
+              ? 'क़ुरआन सूरह व तर्जुमा (आवाज़ के साथ)'
+              : 'Quran Surahs & Translation (With Voice)',
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w800,
@@ -1097,6 +1218,9 @@ class _QuranAndQaidaTabViewState extends State<QuranAndQaidaTabView> {
         ),
         const SizedBox(height: 10),
         ...IslamicData.surahs.map((SurahInfo surah) {
+          final String speakLine = isUrdu
+              ? '${surah.nameUrduInDevanagari}। ${surah.meaningUrduInDevanagari}'
+              : '${surah.nameEnglish}. ${surah.meaningEnglish}';
           return Container(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(14),
@@ -1116,7 +1240,7 @@ class _QuranAndQaidaTabViewState extends State<QuranAndQaidaTabView> {
                       child: Text(
                         surah.number,
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: 11.5,
                           fontWeight: FontWeight.w700,
                           color: NoorIslamApp.emeraldAccent,
                         ),
@@ -1154,6 +1278,25 @@ class _QuranAndQaidaTabViewState extends State<QuranAndQaidaTabView> {
                   style: const TextStyle(
                     fontSize: 13,
                     color: NoorIslamApp.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () => _speakText(speakLine, preferArabic: false),
+                    icon: const Icon(
+                      Icons.volume_up_rounded,
+                      color: NoorIslamApp.emeraldAccent,
+                      size: 18,
+                    ),
+                    label: Text(
+                      isUrdu ? 'सुनें' : 'Listen',
+                      style: const TextStyle(
+                        color: NoorIslamApp.emeraldAccent,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
               ],
