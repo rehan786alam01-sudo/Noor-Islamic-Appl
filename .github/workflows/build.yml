@@ -43,8 +43,10 @@ jobs:
             adaptive_icon_foreground: "assets/icon.png"
           EOF
 
-      - name: Configure Android SDK, AGP, Kotlin and AdMob Manifest
+      - name: Configure Android SDK, Gradle, AGP, Kotlin and AdMob Manifest
         run: |
+          sed -i 's/gradle-[0-9.]\+-all.zip/gradle-8.6-all.zip/' android/gradle/wrapper/gradle-wrapper.properties || true
+          sed -i 's/gradle-[0-9.]\+-bin.zip/gradle-8.6-all.zip/' android/gradle/wrapper/gradle-wrapper.properties || true
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle || true
           sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 36/' android/app/build.gradle || true
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle || true
@@ -84,4 +86,5 @@ jobs:
         with:
           name: noor-islamic-app-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+
 
