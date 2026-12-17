@@ -89,7 +89,8 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
     _flipBackTimer?.cancel();
     final Random random = Random();
     final List> pool =
-        List>.from(MemoryLetterPool.letters)..shuffle(random);
+        List>.from(MemoryLetterPool.letters)
+          ..shuffle(random);
 
     final int pairCount = difficulty.cardCount ~/ 2;
     final List<_MemoryCardModel> deck = <_MemoryCardModel>[];
@@ -101,8 +102,22 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
       final String ar = item['ar']!;
       final String hi = item['hi']!;
 
-      deck.add(_MemoryCardModel(uid: uidCounter++, letterId: id, arabic: ar, hindiName: hi));
-      deck.add(_MemoryCardModel(uid: uidCounter++, letterId: id, arabic: ar, hindiName: hi));
+      deck.add(
+        _MemoryCardModel(
+          uid: uidCounter++,
+          letterId: id,
+          arabic: ar,
+          hindiName: hi,
+        ),
+      );
+      deck.add(
+        _MemoryCardModel(
+          uid: uidCounter++,
+          letterId: id,
+          arabic: ar,
+          hindiName: hi,
+        ),
+      );
     }
 
     deck.shuffle(random);
@@ -132,14 +147,12 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
       final _MemoryCardModel secondCard = _cards[secondIdx];
 
       if (firstCard.letterId == secondCard.letterId) {
-        // सेम अक्षर मिल गया -> दोनों हट/मैच हो जाएँगे
         setState(() {
           firstCard.isMatched = true;
           secondCard.isMatched = true;
           _openIndices.clear();
         });
       } else {
-        // नहीं मिला -> थोड़ी देर बाद दोनों वापस बंद हो जाएँगे
         _isChecking = true;
         _flipBackTimer = Timer(const Duration(milliseconds: 750), () {
           if (!mounted) return;
@@ -261,7 +274,11 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
               ),
               IconButton(
                 onPressed: () => _startGame(diff),
-                icon: const Icon(Icons.refresh, size: 28, color: Color(0xFF0D47A1)),
+                icon: const Icon(
+                  Icons.refresh,
+                  size: 28,
+                  color: Color(0xFF0D47A1),
+                ),
                 tooltip: 'दोबारा शुरू करें',
               ),
             ],
@@ -300,7 +317,6 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
               itemBuilder: (BuildContext context, int index) {
                 final _MemoryCardModel card = _cards[index];
 
-                // मिल जाने पर कार्ड हट जाता है (बैकग्राउंड में खाली जगह रहती है)
                 if (card.isMatched) {
                   return const SizedBox.shrink();
                 }
