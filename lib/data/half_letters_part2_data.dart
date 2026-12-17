@@ -23,7 +23,7 @@ class HalfLetterPart2Row {
 }
 
 class HalfLettersPart2Data {
-  // स्क्रीनशॉट के अनुसार दाएँ से बाएँ (RTL) क्रम में सभी 8 पंक्तियाँ
+  // स्क्रीनशॉट के अनुसार दाएँ से बाएँ (RTL) क्रम में सभी पंक्तियाँ
   static const List<HalfLetterPart2Row> rows = <HalfLetterPart2Row>[
     // Row 1 (RTL: right to left)
     HalfLetterPart2Row(
@@ -184,4 +184,30 @@ class HalfLettersPart2Data {
           englishHint: 'Ta-Ya-Noon',
         ),
         HalfLetterPart2Item(
-          
+          id: 'r5_ya_ta_noon',
+          arabic: 'يتن',
+          hindiHint: 'या ता नून',
+          englishHint: 'Ya-Ta-Noon',
+        ),
+        HalfLetterPart2Item(
+          id: 'r5_noon_ta_ya',
+          arabic: 'نتى',
+          hindiHint: 'नून ता या',
+          englishHint: 'Noon-Ta-Ya',
+        ),
+        HalfLetterPart2Item(
+          id: 'r5_ba_tha_ya',
+          arabic: 'بثى',
+          hindiHint: 'बा सा या',
+          englishHint: 'Ba-Tha-Ya',
+        ),
+        HalfLetterPart2Item(
+          id: 'r5_ya_noon_ba',
+          arabic: 'ينب',
+          hindiHint: 'या नून बा',
+          englishHint: 'Ya-Noon-Ba',
+        ),
+      ],
+    ),
+  ];
+}
