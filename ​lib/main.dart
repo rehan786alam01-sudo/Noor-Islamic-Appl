@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'models/lesson_item.dart';
 import 'registry/lesson_registry.dart';
+import 'screens/lesson_player_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -11,7 +12,6 @@ void main() {
 void _bootstrapRegistry() {
   if (LessonRegistry.categories.isNotEmpty) return;
 
-  // यहाँ आगे चरण-दर-चरण आपकी डेटा फ़ाइलों के आइटम रजिस्टर होते जाएँगे
   LessonRegistry.registerCategory(
     const LessonCategoryInfo(
       key: 'qaida_qawaid',
@@ -133,12 +133,11 @@ class HomeScreen extends StatelessWidget {
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      useHindi
-                          ? '${cat.titleHindi} स्क्रीन अगले चरण में खुलेगी'
-                          : '${cat.titleEnglish} screen will open in the next step',
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => CategoryLessonsScreen(
+                      category: cat,
+                      useHindi: useHindi,
                     ),
                   ),
                 );
