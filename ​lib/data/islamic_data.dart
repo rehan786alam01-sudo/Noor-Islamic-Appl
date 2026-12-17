@@ -1,1349 +1,265 @@
-import 'dart:async';
-import 'package:flutter/material.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
-import 'data/islamic_data.dart';
+class SurahInfo {
+  final String number;
+  final String nameArabic;
+  final String nameUrduInDevanagari;
+  final String nameEnglish;
+  final String meaningUrduInDevanagari;
+  final String meaningEnglish;
 
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  runApp(const NoorIslamApp());
+  const SurahInfo({
+    required this.number,
+    required this.nameArabic,
+    required this.nameUrduInDevanagari,
+    required this.nameEnglish,
+    required this.meaningUrduInDevanagari,
+    required this.meaningEnglish,
+  });
 }
 
-enum AppLanguage {
-  urduInDevanagari,
-  english,
-}
-
-class AdIds {
-  static const String bannerId = 'ca-app-pub-6984446578790528/7506350574';
-  static const String interstitialId =
-      'ca-app-pub-6984446578790528/3962003026';
-  static const String rewardedId =
-      'ca-app-pub-6984446578790528/6013451293';
-}
-
-class SalahStep {
-  final String titleUrdu;
+class DuaInfo {
+  final String titleUrduInDevanagari;
   final String titleEnglish;
-  final String actionUrdu;
-  final String actionEnglish;
-  final String arabic;
-  final String translationUrdu;
+  final String arabicText;
+  final String translationUrduInDevanagari;
   final String translationEnglish;
 
-  const SalahStep({
-    required this.titleUrdu,
+  const DuaInfo({
+    required this.titleUrduInDevanagari,
     required this.titleEnglish,
-    required this.actionUrdu,
-    required this.actionEnglish,
-    required this.arabic,
-    required this.translationUrdu,
+    required this.arabicText,
+    required this.translationUrduInDevanagari,
     required this.translationEnglish,
   });
 }
 
-class NoorIslamApp extends StatelessWidget {
-  const NoorIslamApp({super.key});
+class QaidaLesson {
+  final String id;
+  final String chapterUrduInDevanagari;
+  final String chapterEnglish;
+  final String arabicSymbol;
+  final String nameUrduInDevanagari;
+  final String nameEnglish;
+  final String guideUrduInDevanagari;
+  final String guideEnglish;
 
-  static const Color bgDark = Color(0xFF071E18);
-  static const Color cardDark = Color(0xFF0E2F26);
-  static const Color cardElevated = Color(0xFF143D32);
-  static const Color borderDark = Color(0xFF1A4338);
-  static const Color emeraldAccent = Color(0xFF10B981);
-  static const Color goldAccent = Color(0xFFF59E0B);
-  static const Color textPrimary = Color(0xFFF8FAFC);
-  static const Color textSecondary = Color(0xFF94A3B8);
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Noor Islam',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: bgDark,
-        colorScheme: const ColorScheme.dark(
-          primary: emeraldAccent,
-          secondary: goldAccent,
-          surface: cardDark,
-        ),
-      ),
-      home: const MainShellScreen(),
-    );
-  }
-}
-
-class MainShellScreen extends StatefulWidget {
-  const MainShellScreen({super.key});
-
-  @override
-  State<MainShellScreen> createState() => _MainShellScreenState();
-}
-
-class _MainShellScreenState extends State<MainShellScreen> {
-  int _selectedIndex = 0;
-  AppLanguage _language = AppLanguage.urduInDevanagari;
-
-  BannerAd? _bannerAd;
-  bool _isBannerLoaded = false;
-
-  InterstitialAd? _interstitialAd;
-  RewardedAd? _rewardedAd;
-  int _tabSwitchCount = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _initAds();
-  }
-
-  Future<void> _initAds() async {
-    await MobileAds.instance.initialize();
-    _loadBannerAd();
-    _loadInterstitialAd();
-    _loadRewardedAd();
-  }
-
-  void _loadBannerAd() {
-    final BannerAd banner = BannerAd(
-      adUnitId: AdIds.bannerId,
-      size: AdSize.banner,
-      request: const AdRequest(),
-      listener: BannerAdListener(
-        onAdLoaded: (Ad ad) {
-          if (mounted) {
-            setState(() {
-              _bannerAd = ad as BannerAd;
-              _isBannerLoaded = true;
-            });
-          }
-        },
-        onAdFailedToLoad: (Ad ad, LoadAdError error) {
-          ad.dispose();
-          if (mounted) {
-            setState(() {
-              _bannerAd = null;
-              _isBannerLoaded = false;
-            });
-          }
-        },
-      ),
-    );
-    banner.load();
-  }
-
-  void _loadInterstitialAd() {
-    InterstitialAd.load(
-      adUnitId: AdIds.interstitialId,
-      request: const AdRequest(),
-      adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (InterstitialAd ad) {
-          _interstitialAd = ad;
-        },
-        onAdFailedToLoad: (LoadAdError error) {
-          _interstitialAd = null;
-        },
-      ),
-    );
-  }
-
-  void _loadRewardedAd() {
-    RewardedAd.load(
-      adUnitId: AdIds.rewardedId,
-      request: const AdRequest(),
-      rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (RewardedAd ad) {
-          _rewardedAd = ad;
-        },
-        onAdFailedToLoad: (LoadAdError error) {
-          _rewardedAd = null;
-        },
-      ),
-    );
-  }
-
-  void _showRewardedAd() {
-    final bool isUrdu = _language == AppLanguage.urduInDevanagari;
-    if (_rewardedAd != null) {
-      _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
-        onAdDismissedFullScreenContent: (RewardedAd ad) {
-          ad.dispose();
-          _rewardedAd = null;
-          _loadRewardedAd();
-        },
-        onAdFailedToShowFullScreenContent: (RewardedAd ad, AdError error) {
-          ad.dispose();
-          _rewardedAd = null;
-          _loadRewardedAd();
-        },
-      );
-      _rewardedAd!.show(
-        onUserEarnedReward: (AdWithoutView ad, RewardItem reward) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  isUrdu
-                      ? 'माशाअल्लाह! आपकी दुआ व हिफ़्ज़ के लिए नेक हौसला-अफ़ज़ाई मिली।'
-                      : 'MashaAllah! Reward earned for your learning session.',
-                ),
-              ),
-            );
-          }
-        },
-      );
-    } else {
-      _loadRewardedAd();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isUrdu
-                ? 'रिवॉर्डेड विज्ञापन लोड हो रहा है, थोड़ी देर बाद फिर आज़माएँ।'
-                : 'Rewarded ad is loading, please try again shortly.',
-          ),
-        ),
-      );
-    }
-  }
-
-  void _toggleLanguage(AppLanguage lang) {
-    setState(() {
-      _language = lang;
-    });
-  }
-
-  void _openTab(int index) {
-    setState(() {
-      _selectedIndex = index;
-      _tabSwitchCount += 1;
-    });
-    if (_tabSwitchCount % 5 == 0 && _interstitialAd != null) {
-      _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
-        onAdDismissedFullScreenContent: (InterstitialAd ad) {
-          ad.dispose();
-          _interstitialAd = null;
-          _loadInterstitialAd();
-        },
-        onAdFailedToShowFullScreenContent: (InterstitialAd ad, AdError error) {
-          ad.dispose();
-          _interstitialAd = null;
-          _loadInterstitialAd();
-        },
-      );
-      _interstitialAd!.show();
-    }
-  }
-
-  @override
-  void dispose() {
-    _bannerAd?.dispose();
-    _interstitialAd?.dispose();
-    _rewardedAd?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final List<Widget> pages = <Widget>[
-      HomeTabView(
-        language: _language,
-        onLanguageChanged: _toggleLanguage,
-        onOpenTab: _openTab,
-        onShowRewarded: _showRewardedAd,
-      ),
-      PrayersTabView(language: _language),
-      QuranAndQaidaTabView(language: _language),
-      DuaAndTasbeehTabView(language: _language),
-    ];
-
-    return Scaffold(
-      body: SafeArea(
-        child: pages[_selectedIndex],
-      ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (_isBannerLoaded && _bannerAd != null)
-            Container(
-              color: const Color(0xFF061813),
-              width: _bannerAd!.size.width.toDouble(),
-              height: _bannerAd!.size.height.toDouble(),
-              alignment: Alignment.center,
-              child: AdWidget(ad: _bannerAd!),
-            ),
-          Container(
-            decoration: const BoxDecoration(
-              color: Color(0xFF061813),
-              border: Border(
-                top: BorderSide(color: Color(0xFF163B30), width: 1),
-              ),
-            ),
-            child: BottomNavigationBar(
-              currentIndex: _selectedIndex,
-              onTap: _openTab,
-              type: BottomNavigationBarType.fixed,
-              backgroundColor: const Color(0xFF061813),
-              selectedItemColor: NoorIslamApp.emeraldAccent,
-              unselectedItemColor: NoorIslamApp.textSecondary,
-              selectedLabelStyle: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 12,
-              ),
-              unselectedLabelStyle: const TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 12,
-              ),
-              items: const <BottomNavigationBarItem>[
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.home_rounded),
-                  label: 'Home',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.mosque_rounded),
-                  label: 'Prayers',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.menu_book_rounded),
-                  label: 'Quran & Qaida',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.volunteer_activism_rounded),
-                  label: 'Dua & Tasbeeh',
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BrandLogoBadge extends StatelessWidget {
-  final String label;
-
-  const _BrandLogoBadge({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: <Color>[Color(0xFF165341), Color(0xFF0B2B22)],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: NoorIslamApp.goldAccent.withOpacity(0.6)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          const Icon(
-            Icons.auto_awesome_rounded,
-            color: NoorIslamApp.goldAccent,
-            size: 17,
-          ),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 12.5,
-              color: NoorIslamApp.textPrimary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LanguageSwitchBar extends StatelessWidget {
-  final AppLanguage language;
-  final ValueChanged<AppLanguage> onLanguageChanged;
-
-  const _LanguageSwitchBar({
-    required this.language,
-    required this.onLanguageChanged,
+  const QaidaLesson({
+    required this.id,
+    required this.chapterUrduInDevanagari,
+    required this.chapterEnglish,
+    required this.arabicSymbol,
+    required this.nameUrduInDevanagari,
+    required this.nameEnglish,
+    required this.guideUrduInDevanagari,
+    required this.guideEnglish,
   });
-
-  @override
-  Widget build(BuildContext context) {
-    final bool isUrduHindi = language == AppLanguage.urduInDevanagari;
-
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: NoorIslamApp.cardDark,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: NoorIslamApp.borderDark),
-      ),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: InkWell(
-              onTap: () => onLanguageChanged(AppLanguage.urduInDevanagari),
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(
-                  color: isUrduHindi
-                      ? NoorIslamApp.emeraldAccent
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  'उर्दू (हिंदी लिपि)',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: isUrduHindi
-                        ? const Color(0xFF051812)
-                        : NoorIslamApp.textSecondary,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: InkWell(
-              onTap: () => onLanguageChanged(AppLanguage.english),
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(
-                  color: !isUrduHindi
-                      ? NoorIslamApp.emeraldAccent
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  'English',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: !isUrduHindi
-                        ? const Color(0xFF051812)
-                        : NoorIslamApp.textSecondary,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
-class HomeTabView extends StatelessWidget {
-  final AppLanguage language;
-  final ValueChanged<AppLanguage> onLanguageChanged;
-  final ValueChanged<int> onOpenTab;
-  final VoidCallback onShowRewarded;
+class TasbeehItem {
+  final String arabic;
+  final String titleUrduInDevanagari;
+  final String titleEnglish;
+  final String meaningUrduInDevanagari;
+  final String meaningEnglish;
+  final int defaultTarget;
 
-  const HomeTabView({
-    super.key,
-    required this.language,
-    required this.onLanguageChanged,
-    required this.onOpenTab,
-    required this.onShowRewarded,
+  const TasbeehItem({
+    required this.arabic,
+    required this.titleUrduInDevanagari,
+    required this.titleEnglish,
+    required this.meaningUrduInDevanagari,
+    required this.meaningEnglish,
+    required this.defaultTarget,
   });
-
-  @override
-  Widget build(BuildContext context) {
-    final bool isUrdu = language == AppLanguage.urduInDevanagari;
-    final DuaInfo featuredDua = IslamicData.duas.first;
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: <Widget>[
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: <Color>[Color(0xFF10B981), Color(0xFF047857)],
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.mosque_rounded,
-                    color: Colors.white,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    const Text(
-                      'Noor Islam',
-                      style: TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w800,
-                        color: NoorIslamApp.textPrimary,
-                      ),
-                    ),
-                    Text(
-                      isUrdu
-                          ? 'सुन्नत नमाज़ • क़ायदा • क़ुरआन • तस्बीह'
-                          : 'Sunnah Salah • Qaida • Quran • Tasbeeh',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: NoorIslamApp.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            _BrandLogoBadge(label: isUrdu ? 'नूर पाक' : 'Noor'),
-          ],
-        ),
-        const SizedBox(height: 14),
-        _LanguageSwitchBar(
-          language: language,
-          onLanguageChanged: onLanguageChanged,
-        ),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: <Color>[Color(0xFF124637), Color(0xFF0A261E)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFF1F5C4A)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Text(
-                    isUrdu
-                        ? 'पाँच वक़्त नमाज़ व सुन्नत तरीक़ा'
-                        : '5 Daily Prayers & Sunnah Guide',
-                    style: const TextStyle(
-                      color: NoorIslamApp.emeraldAccent,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                    ),
-                  ),
-                  InkWell(
-                    onTap: () => onOpenTab(1),
-                    child: Text(
-                      isUrdu ? 'खोलें →' : 'Open →',
-                      style: const TextStyle(
-                        color: NoorIslamApp.textPrimary,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                isUrdu
-                    ? 'फ़ज़्र • ज़ुहर • अस्र • मग़रिब • इशा (अरबी व तर्जुमे के साथ)'
-                    : 'Fajr • Dhuhr • Asr • Maghrib • Isha (with Arabic & Meaning)',
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  color: NoorIslamApp.textPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: () => onOpenTab(2),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: NoorIslamApp.emeraldAccent,
-                        foregroundColor: const Color(0xFF051812),
-                      ),
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: Text(
-                        isUrdu ? 'क़ायदा / पढ़ना सीखें' : 'Learn Qaida',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  OutlinedButton.icon(
-                    onPressed: onShowRewarded,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: NoorIslamApp.goldAccent,
-                      side: const BorderSide(color: NoorIslamApp.goldAccent),
-                    ),
-                    icon: const Icon(Icons.card_giftcard_rounded, size: 18),
-                    label: Text(
-                      isUrdu ? 'सपोर्ट / रिवॉर्ड' : 'Support',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: NoorIslamApp.cardDark,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: NoorIslamApp.borderDark),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                isUrdu
-                    ? featuredDua.titleUrduInDevanagari
-                    : featuredDua.titleEnglish,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: NoorIslamApp.goldAccent,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                featuredDua.arabicText,
-                textDirection: TextDirection.rtl,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: NoorIslamApp.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                isUrdu
-                    ? featuredDua.translationUrduInDevanagari
-                    : featuredDua.translationEnglish,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: NoorIslamApp.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 }
 
-class PrayersTabView extends StatelessWidget {
-  final AppLanguage language;
-
-  const PrayersTabView({super.key, required this.language});
-
-  static const List<SalahStep> _salahSteps = <SalahStep>[
-    SalahStep(
-      titleUrdu: '1. नियत व तकबीर-ए-तहरीमा',
-      titleEnglish: '1. Intention & Takbeer al-Ihram',
-      actionUrdu:
-          'क़िब्ले की तरफ़ रुख़ करके दिल में नमाज़ की नियत करें और दोनों हाथ कानों/कंधों तक उठाकर "अल्लाहु अकबर" कहें।',
-      actionEnglish:
-          'Face the Qiblah, form intention in the heart, raise hands, and say "Allahu Akbar".',
-      arabic: 'اللَّهُ أَكْبَرُ',
-      translationUrdu: 'तर्जुमा: अल्लाह सबसे बड़ा है।',
-      translationEnglish: 'Meaning: Allah is the Greatest.',
+class IslamicData {
+  static const List<SurahInfo> surahs = <SurahInfo>[
+    SurahInfo(
+      number: '1',
+      nameArabic: 'الفاتحة',
+      nameUrduInDevanagari: 'सूरह अल-फ़ातिहा',
+      nameEnglish: 'Surah Al-Fatihah',
+      meaningUrduInDevanagari:
+          'तर्जुमा: तमाम तारीफ़ें अल्लाह के लिए हैं जो तमाम जहानों का रब है।',
+      meaningEnglish: 'All praise is due to Allah, Lord of the worlds.',
     ),
-    SalahStep(
-      titleUrdu: '2. सना (शुरुआती दुआ)',
-      titleEnglish: '2. Opening Supplication (Thana)',
-      actionUrdu:
-          'हाथ बाँधकर (सीने पर या नाफ़ के नीचे सुन्नत तरीके के मुताबिक़) सना पढ़ें।',
-      actionEnglish:
-          'Place hands and recite the opening supplication quietly.',
-      arabic: 'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَلَا إِلَهَ غَيْرُكَ',
-      translationUrdu:
-          'तर्जुमा: ऐ अल्लाह! तू पाक है अपनी तारीफ़ के साथ, तेरा नाम बरकत वाला है, तेरी शान बुलंद है और तेरे सिवा कोई माबूद नहीं।',
-      translationEnglish:
-          'Meaning: Glory and praise be to You, O Allah; blessed is Your Name, exalted is Your Majesty, and there is no deity worthy of worship besides You.',
+    SurahInfo(
+      number: '2',
+      nameArabic: 'البقرة',
+      nameUrduInDevanagari: 'सूरह अल-बक़रह',
+      nameEnglish: 'Surah Al-Baqarah',
+      meaningUrduInDevanagari:
+          'तर्जुमा: यह क़ुरआन पाक है, इसमें कोई शक नहीं, परहेज़गारों के लिए हिदायत है।',
+      meaningEnglish:
+          'This is the Book about which there is no doubt, a guidance for those conscious of Allah.',
     ),
-    SalahStep(
-      titleUrdu: '3. ताव्वुज़, तस्मिया व सूरह फ़ातिहा',
-      titleEnglish: '3. Seeking Refuge, Basmala & Surah Al-Fatihah',
-      actionUrdu:
-          'अऊज़ुबिल्लाह और बिस्मिल्लाह पढ़कर सूरह अल-फ़ातिहा और फिर कोई सूरह या आयतें पढ़ें।',
-      actionEnglish:
-          'Seek refuge in Allah, recite Basmala, Surah Al-Fatihah, and another passage.',
-      arabic: 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ • الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
-      translationUrdu:
-          'तर्जुमा: शुरू अल्लाह के नाम से जो बड़ा मेहरबान निहायत रहम वाला है। तमाम तारीफ़ें अल्लाह के लिए हैं जो तमाम जहानों का रब है।',
-      translationEnglish:
-          'Meaning: In the name of Allah, the Entirely Merciful, the Especially Merciful. All praise is due to Allah, Lord of all worlds.',
+    SurahInfo(
+      number: '3',
+      nameArabic: 'آل عمران',
+      nameUrduInDevanagari: 'सूरह आल-इमरान',
+      nameEnglish: 'Surah Ali \'Imran',
+      meaningUrduInDevanagari:
+          'तर्जुमा: अल्लाह के सिवा कोई माबूद नहीं, वह ज़िंदा और सबका थामने वाला है।',
+      meaningEnglish:
+          'Allah - there is no deity except Him, the Ever-Living, the Sustainer of all existence.',
     ),
-    SalahStep(
-      titleUrdu: '4. रुकूअ व क़ौमा (खड़ा होना)',
-      titleEnglish: '4. Ruku (Bowing) & Rising',
-      actionUrdu:
-          'तकबीर कहकर रुकूअ में झुकें, पीठ सीधी रखें और रुकूअ की तस्बीह पढ़ें; फिर उठते हुए "समिअल्लाहु लिमन हमिदह" कहें।',
-      actionEnglish:
-          'Bow with back straight, recite Ruku tasbeeh, then rise saying "Sami Allahu liman hamidah".',
-      arabic: 'سُبْحَانَ رَبِّيَ الْعَظِيمِ • سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ',
-      translationUrdu:
-          'तर्जुमा: पाक है मेरा रब जो सबसे अज़ीम है। अल्लाह ने सुन लिया जिसने उसकी तारीफ़ की।',
-      translationEnglish:
-          'Meaning: Glory to my Lord, the Almighty. Allah hears whoever praises Him.',
+    SurahInfo(
+      number: '18',
+      nameArabic: 'الكهف',
+      nameUrduInDevanagari: 'सूरह अल-कहफ़',
+      nameEnglish: 'Surah Al-Kahf',
+      meaningUrduInDevanagari:
+          'तर्जुमा: तमाम तारीफ़ें अल्लाह के लिए हैं जिसने अपने बंदे पर किताब उतारी।',
+      meaningEnglish:
+          'All praise is due to Allah, who has sent down upon His Servant the Book.',
     ),
-    SalahStep(
-      titleUrdu: '5. सजदा (दो सजदे)',
-      titleEnglish: '5. Sujood (Prostration)',
-      actionUrdu:
-          'तकबीर कहकर सात अंगों (पेशानी-नाक, दोनों हथेलियाँ, दोनों घुटने, दोनों पैरों की उंगलियाँ) पर सजदा करें।',
-      actionEnglish:
-          'Prostrate on forehead/nose, palms, knees, and toes; recite Sujood tasbeeh.',
-      arabic: 'سُبْحَانَ رَبِّيَ الْأَعْلَى',
-      translationUrdu: 'तर्जुमा: पाक है मेरा रब जो सबसे बुलंद है।',
-      translationEnglish: 'Meaning: Glory to my Lord, the Most High.',
+    SurahInfo(
+      number: '36',
+      nameArabic: 'يس',
+      nameUrduInDevanagari: 'सूरह यासीन',
+      nameEnglish: 'Surah Ya-Sin',
+      meaningUrduInDevanagari:
+          'तर्जुमा: बेशक क़ुरआन हिकमत वाला है, आप यक़ीनन रसूलों में से हैं।',
+      meaningEnglish:
+          'By the wise Quran, indeed you are from among the messengers.',
     ),
-    SalahStep(
-      titleUrdu: '6. अत्तहियात, दरूद, दुआ व सलाम',
-      titleEnglish: '6. Tashahhud, Salawat, Dua & Salam',
-      actionUrdu:
-          'बैठकर अत्तहियात, दरूद-ए-इब्राहीमी और मसनून दुआ पढ़ें, फिर दाएँ और बाएँ सलाम फेरकर नमाज़ पूरी करें।',
-      actionEnglish:
-          'Recite Tashahhud, Salawat, and supplication while sitting, then turn right and left to give Salam.',
-      arabic: 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ',
-      translationUrdu: 'तर्जुमा: आप पर सलामती हो और अल्लाह की रहमत।',
-      translationEnglish: 'Meaning: Peace be upon you and the mercy of Allah.',
+    SurahInfo(
+      number: '67',
+      nameArabic: 'الملك',
+      nameUrduInDevanagari: 'सूरह अल-मुल्क',
+      nameEnglish: 'Surah Al-Mulk',
+      meaningUrduInDevanagari:
+          'तर्जुमा: बड़ी बरकत वाला है वह जिसके हाथ में बादशाही है और वह हर चीज़ पर क़ादिर है।',
+      meaningEnglish:
+          'Blessed is He in whose hand is dominion, and He is over all things competent.',
     ),
   ];
 
-  @override
-  Widget build(BuildContext context) {
-    final bool isUrdu = language == AppLanguage.urduInDevanagari;
+  static const List<DuaInfo> duas = <DuaInfo>[
+    DuaInfo(
+      titleUrduInDevanagari: 'सुब्ह-शाम की तस्बीह व दुआ',
+      titleEnglish: 'Morning & Evening Remembrance',
+      arabicText: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
+      translationUrduInDevanagari:
+          'तर्जुमा: अल्लाह पाक है अपनी तारीफ़ के साथ।',
+      translationEnglish: 'Glory be to Allah and praise Him.',
+    ),
+    DuaInfo(
+      titleUrduInDevanagari: 'घर में दाख़िल होने की दुआ',
+      titleEnglish: 'Entering the Home',
+      arabicText: 'بِسْمِ اللَّهِ وَلَجْنَا وَبِسْمِ اللَّهِ خَرَجْنَا',
+      translationUrduInDevanagari:
+          'तर्जुमा: अल्लाह के नाम से हम दाख़िल हुए और अल्लाह के नाम से निकले।',
+      translationEnglish:
+          'In the name of Allah we enter and in the name of Allah we leave.',
+    ),
+    DuaInfo(
+      titleUrduInDevanagari: 'दुनिया व आख़िरत की भलाई की दुआ',
+      titleEnglish: 'Goodness in Both Worlds',
+      arabicText: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً',
+      translationUrduInDevanagari:
+          'तर्जुमा: ऐ हमारे रब! हमें दुनिया में भी भलाई दे और आख़िरत में भी भलाई दे।',
+      translationEnglish:
+          'Our Lord, give us in this world that which is good and in the Hereafter that which is good.',
+    ),
+    DuaInfo(
+      titleUrduInDevanagari: 'हर नुक़सान से हिफ़ाज़त की दुआ',
+      titleEnglish: 'Protection from Harm',
+      arabicText: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
+      translationUrduInDevanagari:
+          'तर्जुमा: मैं अल्लाह के पूरे कलिमात की पनाह मांगता हूँ हर उस चीज़ के शर से जो उसने पैदा की।',
+      translationEnglish:
+          'I seek refuge in the perfect words of Allah from the evil of what He has created.',
+    ),
+  ];
 
-    const List<(String, String, String, String)> fivePrayers =
-        <(String, String, String, String)>[
-      (
-        'फ़ज़्र',
-        'Fajr',
-        'सुब्ह सादिक़ से सूर्योदय (तुलूअ) तक',
-        'Dawn until sunrise',
-      ),
-      (
-        'ज़ुहर',
-        'Dhuhr',
-        'दोपहर ढलने के बाद से अस्र के वक़्त तक',
-        'After zenith until Asr',
-      ),
-      (
-        'अस्र',
-        'Asr',
-        'दोपहर बाद से सूरज डूबने से पहले तक',
-        'Afternoon until before sunset',
-      ),
-      (
-        'मग़रिब',
-        'Maghrib',
-        'सूरज डूबने के तुरंत बाद से शफ़क़ जाने तक',
-        'Just after sunset until twilight fades',
-      ),
-      (
-        'इशा',
-        'Isha',
-        'शफ़क़ के बाद से सुब्ह सादिक़ तक',
-        'After twilight until dawn',
-      ),
-    ];
+  static const List<QaidaLesson> qaidaLessons = <QaidaLesson>[
+    QaidaLesson(
+      id: 'q1',
+      chapterUrduInDevanagari: '1. मख़रज (उच्चारण स्थान)',
+      chapterEnglish: '1. Makharij (Articulation)',
+      arabicSymbol: 'ء • هـ • ع • ح • غ • خ',
+      nameUrduInDevanagari: 'हुरूफ़े हल्क़ी (गले/हल्क़ से निकलने वाले अक्षर)',
+      nameEnglish: 'Throat Letters (Halqi)',
+      guideUrduInDevanagari:
+          'हल्क़ के निचले, बीच और ऊपरी हिस्से से साफ़ आवाज़ निकालें; खींचें नहीं।',
+      guideEnglish:
+          'Pronounce clearly from lower, middle, and upper throat without stretching.',
+    ),
+    QaidaLesson(
+      id: 'q2',
+      chapterUrduInDevanagari: '2. मुफ़्रदात (अलिफ़-बा)',
+      chapterEnglish: '2. Mufradat (Arabic Letters)',
+      arabicSymbol: 'ا • ب • ت • ث • ج • ح • خ',
+      nameUrduInDevanagari: 'अलिफ़, बा, ता, सा, जीम, हा, ख़ा',
+      nameEnglish: 'Alif, Ba, Ta, Tha, Jim, Ha, Kha',
+      guideUrduInDevanagari:
+          'हर हर्फ़ को अलग-अलग पहचानें; ख़ा, सा, जीम के नुक़्तों का ख़याल रखें।',
+      guideEnglish:
+          'Identify each letter distinctly and pay attention to dots and heavy sounds.',
+    ),
+    QaidaLesson(
+      id: 'q3',
+      chapterUrduInDevanagari: '3. हराकात (ज़बर, ज़ेर, पेश)',
+      chapterEnglish: '3. Harakat (Vowels)',
+      arabicSymbol: 'بَ • بِ • بُ',
+      nameUrduInDevanagari: 'ज़बर (ऊपर), ज़ेर (नीचे), पेश (गोल निशान)',
+      nameEnglish: 'Fatha (Above), Kasra (Below), Damma (Loop)',
+      guideUrduInDevanagari:
+          'हराकात को जल्दी और बिना खींचे पढ़ें—बَ (बा-ज़बर), بِ (बा-ज़ेर), बु (बा-पेश)।',
+      guideEnglish:
+          'Read vowels briskly without lengthening: ba, bi, bu.',
+    ),
+    QaidaLesson(
+      id: 'q4',
+      chapterUrduInDevanagari: '4. तनवीन (दो ज़बर, दो ज़ेर, दो पेश)',
+      chapterEnglish: '4. Tanween (Double Vowels)',
+      arabicSymbol: 'بً • بٍ • بٌ',
+      nameUrduInDevanagari: 'दो ज़बर, दो ज़ेर, दो पेश (आख़िर में नून की आवाज़)',
+      nameEnglish: 'Double Fatha, Kasra, Damma (End with noon sound)',
+      guideUrduInDevanagari:
+          'आख़िर में हल्की नून की आवाज़ आती है, लेकिन नाक में बेवजह न खींचें।',
+      guideEnglish:
+          'Ends with a light noon sound without nasal exaggeration.',
+    ),
+    QaidaLesson(
+      id: 'q5',
+      chapterUrduInDevanagari: '5. तशदीद (शद्दा)',
+      chapterEnglish: '5. Tashdeed (Gemination)',
+      arabicSymbol: 'رَبَّ • اللَّه',
+      nameUrduInDevanagari: 'तशदीद वाले हर्फ़ को दो बार मिलाकर पढ़ना',
+      nameEnglish: 'Doubled Letter Pronunciation',
+      guideUrduInDevanagari:
+          'जिस हर्फ़ पर तशदीद हो, उसे पिछले हर्फ़ से मिलाकर ज़ोर से पढ़ें।',
+      guideEnglish:
+          'Connect with the preceding letter and stress the doubled letter.',
+    ),
+  ];
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: <Widget>[
-        Text(
-          isUrdu
-              ? 'पाँच वक़्त नमाज़ व सुन्नत तरीक़ा'
-              : 'Five Daily Prayers & Sunnah Method',
-          style: const TextStyle(
-            fontSize: 21,
-            fontWeight: FontWeight.w800,
-            color: NoorIslamApp.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 12),
-        ...fivePrayers.map((item) {
-          final (String uName, String eName, String uTime, String eTime) = item;
-          return Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: NoorIslamApp.cardDark,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: NoorIslamApp.borderDark),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text(
-                  isUrdu ? uName : eName,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: NoorIslamApp.emeraldAccent,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    isUrdu ? uTime : eTime,
-                    textAlign: TextAlign.end,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      color: NoorIslamApp.textSecondary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }),
-        const SizedBox(height: 14),
-        Text(
-          isUrdu
-              ? 'नमाज़ पढ़ने का सुन्नत तरीक़ा (तर्जुमे के साथ)'
-              : 'Step-by-Step Sunnah Salah (With Translation)',
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: NoorIslamApp.goldAccent,
-          ),
-        ),
-        const SizedBox(height: 10),
-        ..._salahSteps.map((step) {
-          return Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(
-              color: NoorIslamApp.cardDark,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: NoorIslamApp.borderDark),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  isUrdu ? step.titleUrdu : step.titleEnglish,
-                  style: const TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
-                    color: NoorIslamApp.emeraldAccent,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  isUrdu ? step.actionUrdu : step.actionEnglish,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: NoorIslamApp.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  step.arabic,
-                  textDirection: TextDirection.rtl,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: NoorIslamApp.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  isUrdu ? step.translationUrdu : step.translationEnglish,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: NoorIslamApp.textPrimary,
-                  ),
-                ),
-              ],
-            ),
-          );
-        }),
-      ],
-    );
-  }
-}
-
-class QuranAndQaidaTabView extends StatefulWidget {
-  final AppLanguage language;
-
-  const QuranAndQaidaTabView({super.key, required this.language});
-
-  @override
-  State<QuranAndQaidaTabView> createState() => _QuranAndQaidaTabViewState();
-}
-
-class _QuranAndQaidaTabViewState extends State<QuranAndQaidaTabView> {
-  int _lessonIndex = 0;
-  bool _isAutoPlaying = false;
-  bool _isRepeatEnabled = true;
-  Timer? _autoPlayTimer;
-
-  @override
-  void dispose() {
-    _autoPlayTimer?.cancel();
-    super.dispose();
-  }
-
-  void _startAutoPlay() {
-    _autoPlayTimer?.cancel();
-    setState(() {
-      _isAutoPlaying = true;
-    });
-    _autoPlayTimer = Timer.periodic(const Duration(seconds: 4), (_) {
-      if (!mounted) return;
-      final int total = IslamicData.qaidaLessons.length;
-      if (_lessonIndex + 1 < total) {
-        setState(() {
-          _lessonIndex += 1;
-        });
-      } else if (_isRepeatEnabled) {
-        setState(() {
-          _lessonIndex = 0;
-        });
-      } else {
-        _stopAutoPlay();
-      }
-    });
-  }
-
-  void _stopAutoPlay() {
-    _autoPlayTimer?.cancel();
-    setState(() {
-      _isAutoPlaying = false;
-    });
-  }
-
-  void _nextLesson() {
-    final int total = IslamicData.qaidaLessons.length;
-    setState(() {
-      if (_lessonIndex + 1 < total) {
-        _lessonIndex += 1;
-      } else if (_isRepeatEnabled) {
-        _lessonIndex = 0;
-      }
-    });
-  }
-
-  void _prevLesson() {
-    final int total = IslamicData.qaidaLessons.length;
-    setState(() {
-      if (_lessonIndex > 0) {
-        _lessonIndex -= 1;
-      } else if (_isRepeatEnabled) {
-        _lessonIndex = total - 1;
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bool isUrdu = widget.language == AppLanguage.urduInDevanagari;
-    final QaidaLesson current = IslamicData.qaidaLessons[_lessonIndex];
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: <Widget>[
-        Text(
-          isUrdu
-              ? 'क़ायदा / पढ़ना सीखें (ऑटो-प्ले व रिपीट)'
-              : 'Qaida & Reading Guide (Auto-Play & Repeat)',
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            color: NoorIslamApp.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: NoorIslamApp.cardDark,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: NoorIslamApp.borderDark),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                isUrdu
-                    ? current.chapterUrduInDevanagari
-                    : current.chapterEnglish,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: NoorIslamApp.goldAccent,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Center(
-                child: Text(
-                  current.arabicSymbol,
-                  textDirection: TextDirection.rtl,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    color: NoorIslamApp.textPrimary,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                isUrdu ? current.nameUrduInDevanagari : current.nameEnglish,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: NoorIslamApp.emeraldAccent,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                isUrdu ? current.guideUrduInDevanagari : current.guideEnglish,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: NoorIslamApp.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: <Widget>[
-                  IconButton.filledTonal(
-                    onPressed: _prevLesson,
-                    icon: const Icon(Icons.skip_previous_rounded),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: _isAutoPlaying ? _stopAutoPlay : _startAutoPlay,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _isAutoPlaying
-                            ? Colors.redAccent
-                            : NoorIslamApp.emeraldAccent,
-                        foregroundColor: _isAutoPlaying
-                            ? Colors.white
-                            : const Color(0xFF051812),
-                      ),
-                      icon: Icon(
-                        _isAutoPlaying
-                            ? Icons.stop_rounded
-                            : Icons.play_arrow_rounded,
-                      ),
-                      label: Text(
-                        _isAutoPlaying
-                            ? (isUrdu ? 'रोकें (Stop)' : 'Stop')
-                            : (isUrdu ? 'ऑटो पढ़ना शुरू' : 'Auto Play'),
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton.filledTonal(
-                    onPressed: _nextLesson,
-                    icon: const Icon(Icons.skip_next_rounded),
-                  ),
-                  const SizedBox(width: 6),
-                  IconButton(
-                    onPressed: () {
-                      setState(() {
-                        _isRepeatEnabled = !_isRepeatEnabled;
-                      });
-                    },
-                    icon: Icon(
-                      Icons.repeat_rounded,
-                      color: _isRepeatEnabled
-                          ? NoorIslamApp.goldAccent
-                          : NoorIslamApp.textSecondary,
-                    ),
-                    tooltip: isUrdu ? 'बार-बार दोहराएं' : 'Repeat',
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 20),
-        Text(
-          isUrdu ? 'क़ुरआन सूरह व तर्जुमा' : 'Quran Surahs & Translation',
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            color: NoorIslamApp.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 10),
-        ...IslamicData.surahs.map((SurahInfo surah) {
-          return Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: NoorIslamApp.cardDark,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: NoorIslamApp.borderDark),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    CircleAvatar(
-                      radius: 15,
-                      backgroundColor: NoorIslamApp.cardElevated,
-                      child: Text(
-                        surah.number,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: NoorIslamApp.emeraldAccent,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        isUrdu
-                            ? surah.nameUrduInDevanagari
-                            : surah.nameEnglish,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: NoorIslamApp.textPrimary,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      surah.nameArabic,
-                      textDirection: TextDirection.rtl,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: NoorIslamApp.goldAccent,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  isUrdu
-                      ? surah.meaningUrduInDevanagari
-                      : surah.meaningEnglish,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: NoorIslamApp.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          );
-        }),
-      ],
-    );
-  }
-}
-
-class DuaAndTasbeehTabView extends StatefulWidget {
-  final AppLanguage language;
-
-  const DuaAndTasbeehTabView({super.key, required this.language});
-
-  @override
-  State<DuaAndTasbeehTabView> createState() => _DuaAndTasbeehTabViewState();
-}
-
-class _DuaAndTasbeehTabViewState extends State<DuaAndTasbeehTabView> {
-  int _tasbeehIndex = 0;
-  int _count = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool isUrdu = widget.language == AppLanguage.urduInDevanagari;
-    final TasbeehItem currentTasbeeh = IslamicData.tasbeehItems[_tasbeehIndex];
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: <Widget>[
-        Text(
-          isUrdu ? 'तस्बीह काउंटर' : 'Tasbeeh Counter',
-          style: const TextStyle(
-            fontSize: 21,
-            fontWeight: FontWeight.w800,
-            color: NoorIslamApp.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: NoorIslamApp.cardDark,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: NoorIslamApp.borderDark),
-          ),
-          child: Column(
-            children: <Widget>[
-              Wrap(
-                spacing: 8,
-                children: List<Widget>.generate(IslamicData.tasbeehItems.length,
-                    (int i) {
-                  final TasbeehItem item = IslamicData.tasbeehItems[i];
-                  final bool selected = i == _tasbeehIndex;
-                  return ChoiceChip(
-                    selected: selected,
-                    label: Text(
-                      isUrdu ? item.titleUrduInDevanagari : item.titleEnglish,
-                    ),
-                    onSelected: (_) {
-                      setState(() {
-                        _tasbeehIndex = i;
-                        _count = 0;
-                      });
-                    },
-                  );
-                }),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                currentTasbeeh.arabic,
-                textDirection: TextDirection.rtl,
-                style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  color: NoorIslamApp.goldAccent,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                isUrdu
-                    ? currentTasbeeh.meaningUrduInDevanagari
-                    : currentTasbeeh.meaningEnglish,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: NoorIslamApp.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                '$_count / ${currentTasbeeh.defaultTarget}',
-                style: const TextStyle(
-                  fontSize: 34,
-                  fontWeight: FontWeight.w800,
-                  color: NoorIslamApp.emeraldAccent,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      setState(() {
-                        _count += 1;
-                      });
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: NoorIslamApp.emeraldAccent,
-                      foregroundColor: const Color(0xFF051812),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
-                      ),
-                    ),
-                    icon: const Icon(Icons.add_rounded),
-                    label: Text(
-                      isUrdu ? 'गिनें (+1)' : 'Count (+1)',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      setState(() {
-                        _count = 0;
-                      });
-                    },
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: Text(isUrdu ? 'रीसेट' : 'Reset'),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 20),
-        Text(
-          isUrdu ? 'रोज़मर्रा की दुआएं' : 'Daily Duas',
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            color: NoorIslamApp.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 10),
-        ...IslamicData.duas.map((DuaInfo dua) {
-          return Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(
-              color: NoorIslamApp.cardDark,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: NoorIslamApp.borderDark),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  isUrdu ? dua.titleUrduInDevanagari : dua.titleEnglish,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: NoorIslamApp.goldAccent,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  dua.arabicText,
-                  textDirection: TextDirection.rtl,
-                  style: const TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.w700,
-                    color: NoorIslamApp.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  isUrdu
-                      ? dua.translationUrduInDevanagari
-                      : dua.translationEnglish,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: NoorIslamApp.emeraldAccent,
-                  ),
-                ),
-              ],
-            ),
-          );
-        }),
-      ],
-    );
-  }
+  static const List<TasbeehItem> tasbeehItems = <TasbeehItem>[
+    TasbeehItem(
+      arabic: 'سُبْحَانَ اللَّهِ',
+      titleUrduInDevanagari: 'सुब्हानल्लाह',
+      titleEnglish: 'SubhanAllah',
+      meaningUrduInDevanagari: 'अल्लाह पाक है हर ऐब से।',
+      meaningEnglish: 'Glory be to Allah.',
+      defaultTarget: 33,
+    ),
+    TasbeehItem(
+      arabic: 'الْحَمْدُ لِلَّهِ',
+      titleUrduInDevanagari: 'अल्हम्दुलिल्लाह',
+      titleEnglish: 'Alhamdulillah',
+      meaningUrduInDevanagari: 'तमाम तारीफ़ अल्लाह के लिए है।',
+      meaningEnglish: 'All praise is due to Allah.',
+      defaultTarget: 33,
+    ),
+    TasbeehItem(
+      arabic: 'اللَّهُ أَكْبَرُ',
+      titleUrduInDevanagari: 'अल्लाहु अकबर',
+      titleEnglish: 'Allahu Akbar',
+      meaningUrduInDevanagari: 'अल्लाह सबसे बड़ा है।',
+      meaningEnglish: 'Allah is the Greatest.',
+      defaultTarget: 34,
+    ),
+  ];
 }
