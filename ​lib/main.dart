@@ -44,14 +44,14 @@ class SalahStep {
 class NoorIslamApp extends StatelessWidget {
   const NoorIslamApp({super.key});
 
-  static const Color bgDark = Color(0xFF071E18);
-  static const Color cardDark = Color(0xFF0E2F26);
-  static const Color cardElevated = Color(0xFF143D32);
-  static const Color borderDark = Color(0xFF1A4338);
-  static const Color emeraldAccent = Color(0xFF10B981);
-  static const Color goldAccent = Color(0xFFF59E0B);
+  static const Color bgDark = Color(0xFF0B3B2E);
+  static const Color cardDark = Color(0xFF135240);
+  static const Color cardElevated = Color(0xFF1A6650);
+  static const Color borderDark = Color(0xFF237A60);
+  static const Color emeraldAccent = Color(0xFF22C55E);
+  static const Color goldAccent = Color(0xFFFBBF24);
   static const Color textPrimary = Color(0xFFF8FAFC);
-  static const Color textSecondary = Color(0xFF94A3B8);
+  static const Color textSecondary = Color(0xFFD1FAE5);
 
   @override
   Widget build(BuildContext context) {
@@ -265,7 +265,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         children: <Widget>[
           if (_isBannerLoaded && _bannerAd != null)
             Container(
-              color: const Color(0xFF061813),
+              color: const Color(0xFF0A3328),
               width: _bannerAd!.size.width.toDouble(),
               height: _bannerAd!.size.height.toDouble(),
               alignment: Alignment.center,
@@ -273,16 +273,16 @@ class _MainShellScreenState extends State<MainShellScreen> {
             ),
           Container(
             decoration: const BoxDecoration(
-              color: Color(0xFF061813),
+              color: Color(0xFF0A3328),
               border: Border(
-                top: BorderSide(color: Color(0xFF163B30), width: 1),
+                top: BorderSide(color: Color(0xFF1F6B54), width: 1),
               ),
             ),
             child: BottomNavigationBar(
               currentIndex: _selectedIndex,
               onTap: _openTab,
               type: BottomNavigationBarType.fixed,
-              backgroundColor: const Color(0xFF061813),
+              backgroundColor: const Color(0xFF0A3328),
               selectedItemColor: NoorIslamApp.emeraldAccent,
               unselectedItemColor: NoorIslamApp.textSecondary,
               selectedLabelStyle: const TextStyle(
@@ -330,10 +330,10 @@ class _BrandLogoBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: <Color>[Color(0xFF165341), Color(0xFF0B2B22)],
+          colors: <Color>[Color(0xFF1E785D), Color(0xFF0F4737)],
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: NoorIslamApp.goldAccent.withOpacity(0.6)),
+        border: Border.all(color: NoorIslamApp.goldAccent.withOpacity(0.75)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -399,7 +399,7 @@ class _LanguageSwitchBar extends StatelessWidget {
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: isUrduHindi
-                        ? const Color(0xFF051812)
+                        ? const Color(0xFF052419)
                         : NoorIslamApp.textSecondary,
                   ),
                 ),
@@ -426,7 +426,7 @@ class _LanguageSwitchBar extends StatelessWidget {
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: !isUrduHindi
-                        ? const Color(0xFF051812)
+                        ? const Color(0xFF052419)
                         : NoorIslamApp.textSecondary,
                   ),
                 ),
@@ -471,7 +471,7 @@ class HomeTabView extends StatelessWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: <Color>[Color(0xFF10B981), Color(0xFF047857)],
+                      colors: <Color>[Color(0xFF22C55E), Color(0xFF059669)],
                     ),
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -519,12 +519,12 @@ class HomeTabView extends StatelessWidget {
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: <Color>[Color(0xFF124637), Color(0xFF0A261E)],
+              colors: <Color>[Color(0xFF1A6B52), Color(0xFF0E4233)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFF1F5C4A)),
+            border: Border.all(color: const Color(0xFF2C8A6D)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -574,7 +574,7 @@ class HomeTabView extends StatelessWidget {
                       onPressed: () => onOpenTab(2),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: NoorIslamApp.emeraldAccent,
-                        foregroundColor: const Color(0xFF051812),
+                        foregroundColor: const Color(0xFF052419),
                       ),
                       icon: const Icon(Icons.play_arrow_rounded),
                       label: Text(
@@ -674,7 +674,8 @@ class PrayersTabView extends StatelessWidget {
           'हाथ बाँधकर (सीने पर या नाफ़ के नीचे सुन्नत तरीके के मुताबिक़) सना पढ़ें।',
       actionEnglish:
           'Place hands and recite the opening supplication quietly.',
-      arabic: 'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَلَا إِلَهَ غَيْرُكَ',
+      arabic:
+          'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَلَا إِلَهَ غَيْرُكَ',
       translationUrdu:
           'तर्जुमा: ऐ अल्लाह! तू पाक है अपनी तारीफ़ के साथ, तेरा नाम बरकत वाला है, तेरी शान बुलंद है और तेरे सिवा कोई माबूद नहीं।',
       translationEnglish:
@@ -687,7 +688,8 @@ class PrayersTabView extends StatelessWidget {
           'अऊज़ुबिल्लाह और बिस्मिल्लाह पढ़कर सूरह अल-फ़ातिहा और फिर कोई सूरह या आयतें पढ़ें।',
       actionEnglish:
           'Seek refuge in Allah, recite Basmala, Surah Al-Fatihah, and another passage.',
-      arabic: 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ • الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
+      arabic:
+          'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ • الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
       translationUrdu:
           'तर्जुमा: शुरू अल्लाह के नाम से जो बड़ा मेहरबान निहायत रहम वाला है। तमाम तारीफ़ें अल्लाह के लिए हैं जो तमाम जहानों का रब है।',
       translationEnglish:
@@ -700,7 +702,8 @@ class PrayersTabView extends StatelessWidget {
           'तकबीर कहकर रुकूअ में झुकें, पीठ सीधी रखें और रुकूअ की तस्बीह पढ़ें; फिर उठते हुए "समिअल्लाहु लिमन हमिदह" कहें।',
       actionEnglish:
           'Bow with back straight, recite Ruku tasbeeh, then rise saying "Sami Allahu liman hamidah".',
-      arabic: 'سُبْحَانَ رَبِّيَ الْعَظِيمِ • سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ',
+      arabic:
+          'سُبْحَانَ رَبِّيَ الْعَظِيمِ • سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ',
       translationUrdu:
           'तर्जुमा: पाक है मेरा रब जो सबसे अज़ीम है। अल्लाह ने सुन लिया जिसने उसकी तारीफ़ की।',
       translationEnglish:
@@ -1043,7 +1046,7 @@ class _QuranAndQaidaTabViewState extends State<QuranAndQaidaTabView> {
                             : NoorIslamApp.emeraldAccent,
                         foregroundColor: _isAutoPlaying
                             ? Colors.white
-                            : const Color(0xFF051812),
+                            : const Color(0xFF052419),
                       ),
                       icon: Icon(
                         _isAutoPlaying
@@ -1262,7 +1265,7 @@ class _DuaAndTasbeehTabViewState extends State<DuaAndTasbeehTabView> {
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: NoorIslamApp.emeraldAccent,
-                      foregroundColor: const Color(0xFF051812),
+                      foregroundColor: const Color(0xFF052419),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 12,
