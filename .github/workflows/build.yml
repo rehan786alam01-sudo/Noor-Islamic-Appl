@@ -26,8 +26,27 @@ jobs:
       - name: Create Android platform files if missing
         run: flutter create --platforms=android --project-name noor_islamic_app .
 
-      - name: Add google_mobile_ads dependency
-        run: flutter pub add google_mobile_ads
+      - name: Add dependencies including launcher icons
+        run: |
+          flutter pub add google_mobile_ads
+          flutter pub add --dev flutter_launcher_icons
+
+      - name: Configure Launcher Icons from assets/icon.png
+        run: |
+          python3 -c '
+p = "pubspec.yaml"
+s = open(p, "r", encoding="utf-8").read()
+if "flutter_launcher_icons:" not in s:
+    cfg = """
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon.png"
+  adaptive_icon_background: "#0B3B2E"
+  adaptive_icon_foreground: "assets/icon.png"
+"""
+    open(p, "w", encoding="utf-8").write(s + cfg)
+'
 
       - name: Configure Android SDK, Kotlin and AdMob Manifest
         run: |
@@ -35,7 +54,6 @@ jobs:
           sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 36/' android/app/build.gradle || true
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle || true
           sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 24/' android/app/build.gradle || true
-          sed -i 's/minSdkVersion 21/minSdkVersion 24/' android/app/build.gradle || true
           sed -i 's/minSdkVersion 21/minSdkVersion 24/' android/app/build.gradle || true
           sed -i 's/id "org.jetbrains.kotlin.android" version "[0-9.]\+"/id "org.jetbrains.kotlin.android" version "2.2.0"/' android/settings.gradle || true
           sed -i "s/id 'org.jetbrains.kotlin.android' version '[0-9.]\+'/id 'org.jetbrains.kotlin.android' version '2.2.0'/" android/settings.gradle || true
@@ -53,8 +71,10 @@ open(p, "w", encoding="utf-8").write(s)
 '
           fi
 
-      - name: Install dependencies
-        run: flutter pub get
+      - name: Install dependencies and generate app icon
+        run: |
+          flutter pub get
+          dart run flutter_launcher_icons
 
       - name: Build Debug APK
         run: flutter build apk --debug
@@ -64,4 +84,5 @@ open(p, "w", encoding="utf-8").write(s)
         with:
           name: noor-islamic-app-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+
 
