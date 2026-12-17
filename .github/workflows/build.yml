@@ -14,14 +14,14 @@ jobs:
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: temurin
+          java-version: "17"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.4'
-          channel: 'stable'
+          flutter-version: "3.27.4"
+          channel: stable
 
       - name: Create Android platform files if missing
         run: flutter create --platforms=android --project-name noor_islamic_app .
@@ -34,20 +34,22 @@ jobs:
 
       - name: Configure Launcher Icons from assets/icon.png
         run: |
-          python3 -c '
-p = "pubspec.yaml"
-s = open(p, "r", encoding="utf-8").read()
-if "flutter_launcher_icons:" not in s:
-    cfg = """
-flutter_launcher_icons:
-  android: true
-  ios: false
-  image_path: "assets/icon.png"
-  adaptive_icon_background: "#0B3B2E"
-  adaptive_icon_foreground: "assets/icon.png"
-"""
-    open(p, "w", encoding="utf-8").write(s + cfg)
-'
+          python3 - <<'EOF'
+          from pathlib import Path
+
+          pubspec = Path("pubspec.yaml")
+          content = pubspec.read_text(encoding="utf-8")
+          if "flutter_launcher_icons:" not in content:
+              block = """
+          flutter_launcher_icons:
+            android: true
+            ios: false
+            image_path: "assets/icon.png"
+            adaptive_icon_background: "#0B3B2E"
+            adaptive_icon_foreground: "assets/icon.png"
+          """
+              pubspec.write_text(content + block, encoding="utf-8")
+          EOF
 
       - name: Configure Android SDK, Kotlin and AdMob Manifest
         run: |
@@ -59,18 +61,21 @@ flutter_launcher_icons:
           sed -i 's/id "org.jetbrains.kotlin.android" version "[0-9.]\+"/id "org.jetbrains.kotlin.android" version "2.2.0"/' android/settings.gradle || true
           sed -i "s/id 'org.jetbrains.kotlin.android' version '[0-9.]\+'/id 'org.jetbrains.kotlin.android' version '2.2.0'/" android/settings.gradle || true
 
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if [ -f "$MANIFEST" ] && ! grep -q "com.google.android.gms.ads.APPLICATION_ID" "$MANIFEST"; then
-            python3 -c '
-p = "android/app/src/main/AndroidManifest.xml"
-s = open(p, "r", encoding="utf-8").read()
-meta = """        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-6984446578790528~3846307168"/>\n"""
-s = s.replace("        <meta-data\n            android:name=\"flutterEmbedding\"", meta + "        <meta-data\n            android:name=\"flutterEmbedding\"", 1)
-open(p, "w", encoding="utf-8").write(s)
-'
-          fi
+          python3 - <<'EOF'
+          from pathlib import Path
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          if manifest.exists():
+              text = manifest.read_text(encoding="utf-8")
+              app_id_tag = '<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-6984446578790528~3846307168"/>'
+              if "com.google.android.gms.ads.APPLICATION_ID" not in text and 'android:name="flutterEmbedding"' in text:
+                  text = text.replace(
+                      '<meta-data\n            android:name="flutterEmbedding"',
+                      f'        {app_id_tag}\n        <meta-data\n            android:name="flutterEmbedding"',
+                      1,
+                  )
+                  manifest.write_text(text, encoding="utf-8")
+          EOF
 
       - name: Install dependencies and generate app icon
         run: |
@@ -85,3 +90,4 @@ open(p, "w", encoding="utf-8").write(s)
         with:
           name: noor-islamic-app-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+
