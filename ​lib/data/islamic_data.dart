@@ -1,0 +1,117 @@
+class SurahInfo {
+  final String number;
+  final String nameArabic;
+  final String nameUrduInDevanagari;
+  final String nameEnglish;
+  final String meaningUrduInDevanagari;
+  final String meaningEnglish;
+
+  const SurahInfo({
+    required this.number,
+    required this.nameArabic,
+    required this.nameUrduInDevanagari,
+    required this.nameEnglish,
+    required this.meaningUrduInDevanagari,
+    required this.meaningEnglish,
+  });
+}
+
+class DuaInfo {
+  final String titleUrduInDevanagari;
+  final String titleEnglish;
+  final String arabicText;
+  final String translationUrduInDevanagari;
+  final String translationEnglish;
+
+  const DuaInfo({
+    required this.titleUrduInDevanagari,
+    required this.titleEnglish,
+    required this.arabicText,
+    required this.translationUrduInDevanagari,
+    required this.translationEnglish,
+  });
+}
+
+class IslamicData {
+  static const List<SurahInfo> surahs = <SurahInfo>[
+    SurahInfo(
+      number: '1',
+      nameArabic: 'الفاتحة',
+      nameUrduInDevanagari: 'सूरह अल-फ़ातिहा',
+      nameEnglish: 'Surah Al-Fatihah',
+      meaningUrduInDevanagari: 'तर्जुमा: तमाम तारीफ़ें अल्लाह के लिए हैं जो तमाम जहानों का रब है।',
+      meaningEnglish: 'All praise is due to Allah, Lord of the worlds.',
+    ),
+    SurahInfo(
+      number: '2',
+      nameArabic: 'البقرة',
+      nameUrduInDevanagari: 'सूरह अल-बक़रह',
+      nameEnglish: 'Surah Al-Baqarah',
+      meaningUrduInDevanagari: 'तर्जुमा: यह क़ुरआन पाक है, इसमें कोई शक नहीं, परहेज़गारों के लिए हिदायत है।',
+      meaningEnglish: 'This is the Book about which there is no doubt, a guidance for those conscious of Allah.',
+    ),
+    SurahInfo(
+      number: '3',
+      nameArabic: 'آل عمران',
+      nameUrduInDevanagari: 'सूरह आल-इमरान',
+      nameEnglish: 'Surah Ali \'Imran',
+      meaningUrduInDevanagari: 'तर्जुमा: अल्लाह के सिवा कोई माबूद नहीं, वह ज़िंदा और सबका थामने वाला है।',
+      meaningEnglish: 'Allah - there is no deity except Him, the Ever-Living, the Sustainer of all existence.',
+    ),
+    SurahInfo(
+      number: '18',
+      nameArabic: 'الكهف',
+      nameUrduInDevanagari: 'सूरह अल-कहफ़',
+      nameEnglish: 'Surah Al-Kahf',
+      meaningUrduInDevanagari: 'तर्जुमा: अल्लाह की तरफ़ से रहमत और आसान रास्ता अता हो।',
+      meaningEnglish: 'Our Lord, grant us from Yourself mercy and prepare for us from our affair right guidance.',
+    ),
+    SurahInfo(
+      number: '36',
+      nameArabic: 'يس',
+      nameUrduInDevanagari: 'सूरह यासीन',
+      nameEnglish: 'Surah Ya-Sin',
+      meaningUrduInDevanagari: 'तर्जुमा: बेशक क़ुरआन हिकमत वाला है, आप यक़ीनन रसूलों में से हैं।',
+      meaningEnglish: 'By the wise Quran, indeed you are from among the messengers.',
+    ),
+    SurahInfo(
+      number: '67',
+      nameArabic: 'الملك',
+      nameUrduInDevanagari: 'सूरह अल-मुल्क',
+      nameEnglish: 'Surah Al-Mulk',
+      meaningUrduInDevanagari: 'तर्जुमा: बड़ी बरकत वाला है वह जिसके हाथ में बादशाही है और वह हर चीज़ पर क़ादिर है।',
+      meaningEnglish: 'Blessed is He in whose hand is dominion, and He is over all things competent.',
+    ),
+  ];
+
+  static const List<DuaInfo> duas = <DuaInfo>[
+    DuaInfo(
+      titleUrduInDevanagari: 'सुब्ह-शाम की तस्बीह व दुआ',
+      titleEnglish: 'Morning & Evening Remembrance',
+      arabicText: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
+      translationUrduInDevanagari: 'तर्जुमा: अल्लाह पाक है अपनी तारीफ़ के साथ।',
+      translationEnglish: 'Glory be to Allah and praise Him.',
+    ),
+    DuaInfo(
+      titleUrduInDevanagari: 'घर में दाख़िल होने की दुआ',
+      titleEnglish: 'Entering the Home',
+      arabicText: 'بِسْمِ اللَّهِ وَلَجْنَا وَبِسْمِ اللَّهِ خَرَجْنَا',
+      translationUrduInDevanagari: 'तर्जुमा: अल्लाह के नाम से हम दाख़िल हुए और अल्लाह के नाम से निकले।',
+      translationEnglish: 'In the name of Allah we enter and in the name of Allah we leave.',
+    ),
+    DuaInfo(
+      titleUrduInDevanagari: 'दुनिया व आख़िरत की भलाई की दुआ',
+      titleEnglish: 'Goodness in Both Worlds',
+      arabicText: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً',
+      translationUrduInDevanagari: 'तर्जुमा: ऐ हमारे रब! हमें दुनिया में भी भलाई दे और आख़िरत में भी भलाई दे।',
+      translationEnglish: 'Our Lord, give us in this world that which is good and in the Hereafter that which is good.',
+    ),
+    DuaInfo(
+      titleUrduInDevanagari: 'हर नुक़सान से हिफ़ाज़त की दुआ',
+      titleEnglish: 'Protection from Harm',
+      arabicText: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
+      translationUrduInDevanagari: 'तर्जुमा: मैं अल्लाह के पूरे कलिमात की पनाह मांगता हूँ हर उस चीज़ के शर से जो उसने पैदा की।',
+      translationEnglish: 'I seek refuge in the perfect words of Allah from the evil of what He has created.',
+    ),
+  ];
+}
