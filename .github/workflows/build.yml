@@ -26,9 +26,10 @@ jobs:
       - name: Create Android platform files if missing
         run: flutter create --platforms=android --project-name noor_islamic_app .
 
-      - name: Add dependencies including launcher icons
+      - name: Add dependencies including audio TTS and launcher icons
         run: |
           flutter pub add google_mobile_ads
+          flutter pub add flutter_tts
           flutter pub add --dev flutter_launcher_icons
 
       - name: Configure Launcher Icons from assets/icon.png
@@ -84,5 +85,3 @@ open(p, "w", encoding="utf-8").write(s)
         with:
           name: noor-islamic-app-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
-
-
