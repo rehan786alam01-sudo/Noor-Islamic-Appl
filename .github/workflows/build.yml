@@ -43,13 +43,15 @@ jobs:
             adaptive_icon_foreground: "assets/icon.png"
           EOF
 
-      - name: Configure Android SDK, Kotlin and AdMob Manifest
+      - name: Configure Android SDK, AGP, Kotlin and AdMob Manifest
         run: |
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle || true
           sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 36/' android/app/build.gradle || true
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle || true
           sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 24/' android/app/build.gradle || true
           sed -i 's/minSdkVersion 21/minSdkVersion 24/' android/app/build.gradle || true
+          sed -i 's/id "com.android.application" version "[0-9.]\+"/id "com.android.application" version "8.3.2"/' android/settings.gradle || true
+          sed -i "s/id 'com.android.application' version '[0-9.]\+'/id 'com.android.application' version '8.3.2'/" android/settings.gradle || true
           sed -i 's/id "org.jetbrains.kotlin.android" version "[0-9.]\+"/id "org.jetbrains.kotlin.android" version "2.2.0"/' android/settings.gradle || true
           sed -i "s/id 'org.jetbrains.kotlin.android' version '[0-9.]\+'/id 'org.jetbrains.kotlin.android' version '2.2.0'/" android/settings.gradle || true
 
@@ -82,3 +84,4 @@ jobs:
         with:
           name: noor-islamic-app-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+
