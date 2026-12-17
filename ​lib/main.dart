@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+import 'data/islamic_data.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const NoorIslamApp());
+}
+
+enum AppLanguage {
+  urduInDevanagari,
+  english,
 }
 
 class NoorIslamApp extends StatelessWidget {
@@ -11,6 +17,7 @@ class NoorIslamApp extends StatelessWidget {
   static const Color bgDark = Color(0xFF071E18);
   static const Color cardDark = Color(0xFF0E2F26);
   static const Color cardElevated = Color(0xFF143D32);
+  static const Color borderDark = Color(0xFF1A4338);
   static const Color emeraldAccent = Color(0xFF10B981);
   static const Color goldAccent = Color(0xFFF59E0B);
   static const Color textPrimary = Color(0xFFF8FAFC);
@@ -45,20 +52,31 @@ class MainShellScreen extends StatefulWidget {
 
 class _MainShellScreenState extends State<MainShellScreen> {
   int _selectedIndex = 0;
+  AppLanguage _language = AppLanguage.urduInDevanagari;
+
+  void _toggleLanguage(AppLanguage lang) {
+    setState(() {
+      _language = lang;
+    });
+  }
+
+  void _openTab(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final List<Widget> pages = <Widget>[
       HomeTabView(
-        onOpenTab: (int index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
+        language: _language,
+        onLanguageChanged: _toggleLanguage,
+        onOpenTab: _openTab,
       ),
-      const PrayersTabView(),
-      const QuranTabView(),
-      const DuaTabView(),
+      PrayersTabView(language: _language),
+      QuranTabView(language: _language),
+      DuaTabView(language: _language),
     ];
 
     return Scaffold(
@@ -74,11 +92,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         ),
         child: BottomNavigationBar(
           currentIndex: _selectedIndex,
-          onTap: (int index) {
-            setState(() {
-              _selectedIndex = index;
-            });
-          },
+          onTap: _openTab,
           type: BottomNavigationBarType.fixed,
           backgroundColor: const Color(0xFF061813),
           selectedItemColor: NoorIslamApp.emeraldAccent,
@@ -115,23 +129,114 @@ class _MainShellScreenState extends State<MainShellScreen> {
   }
 }
 
-class HomeTabView extends StatelessWidget {
-  final ValueChanged<int> onOpenTab;
+class _LanguageSwitchBar extends StatelessWidget {
+  final AppLanguage language;
+  final ValueChanged<AppLanguage> onLanguageChanged;
 
-  const HomeTabView({super.key, required this.onOpenTab});
+  const _LanguageSwitchBar({
+    required this.language,
+    required this.onLanguageChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final bool isUrduHindi = language == AppLanguage.urduInDevanagari;
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: NoorIslamApp.cardDark,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: NoorIslamApp.borderDark),
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: InkWell(
+              onTap: () => onLanguageChanged(AppLanguage.urduInDevanagari),
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(
+                  color: isUrduHindi
+                      ? NoorIslamApp.emeraldAccent
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  'उर्दू (हिंदी लिपि)',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: isUrduHindi
+                        ? const Color(0xFF051812)
+                        : NoorIslamApp.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: InkWell(
+              onTap: () => onLanguageChanged(AppLanguage.english),
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(
+                  color: !isUrduHindi
+                      ? NoorIslamApp.emeraldAccent
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  'English',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: !isUrduHindi
+                        ? const Color(0xFF051812)
+                        : NoorIslamApp.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class HomeTabView extends StatelessWidget {
+  final AppLanguage language;
+  final ValueChanged<AppLanguage> onLanguageChanged;
+  final ValueChanged<int> onOpenTab;
+
+  const HomeTabView({
+    super.key,
+    required this.language,
+    required this.onLanguageChanged,
+    required this.onOpenTab,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isUrduHindi = language == AppLanguage.urduInDevanagari;
+    final DuaInfo featuredDua = IslamicData.duas.first;
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            const Column(
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
+                const Text(
                   'Noor Islam',
                   style: TextStyle(
                     fontSize: 22,
@@ -139,10 +244,12 @@ class HomeTabView extends StatelessWidget {
                     color: NoorIslamApp.textPrimary,
                   ),
                 ),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(
-                  'Al-Kharj • Daily Guide',
-                  style: TextStyle(
+                  isUrduHindi
+                      ? 'अल-ख़र्ज • रोज़ाना रहनुमाई'
+                      : 'Al-Kharj • Daily Guide',
+                  style: const TextStyle(
                     fontSize: 13,
                     color: NoorIslamApp.textSecondary,
                   ),
@@ -156,17 +263,17 @@ class HomeTabView extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: const Color(0xFF1D4A3D)),
               ),
-              child: const Row(
+              child: Row(
                 children: <Widget>[
-                  Icon(
+                  const Icon(
                     Icons.star_rounded,
                     color: NoorIslamApp.goldAccent,
                     size: 18,
                   ),
-                  SizedBox(width: 4),
+                  const SizedBox(width: 4),
                   Text(
-                    'Daily 100',
-                    style: TextStyle(
+                    isUrduHindi ? 'नूर पाक' : 'Noor',
+                    style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
                       color: NoorIslamApp.textPrimary,
@@ -176,6 +283,11 @@ class HomeTabView extends StatelessWidget {
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 14),
+        _LanguageSwitchBar(
+          language: language,
+          onLanguageChanged: onLanguageChanged,
         ),
         const SizedBox(height: 16),
         Container(
@@ -195,9 +307,11 @@ class HomeTabView extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  const Text(
-                    'Next Prayer • Dhuhr',
-                    style: TextStyle(
+                  Text(
+                    isUrduHindi
+                        ? 'अगली नमाज़ • ज़ुहर'
+                        : 'Next Prayer • Dhuhr',
+                    style: const TextStyle(
                       color: NoorIslamApp.emeraldAccent,
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
@@ -205,9 +319,9 @@ class HomeTabView extends StatelessWidget {
                   ),
                   InkWell(
                     onTap: () => onOpenTab(1),
-                    child: const Text(
-                      'All Times →',
-                      style: TextStyle(
+                    child: Text(
+                      isUrduHindi ? 'सभी वक़्त →' : 'All Times →',
+                      style: const TextStyle(
                         color: NoorIslamApp.textPrimary,
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
@@ -226,9 +340,11 @@ class HomeTabView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
-                'Stay consistent with daily Salah & remembrance',
-                style: TextStyle(
+              Text(
+                isUrduHindi
+                    ? 'पाबंदी से नमाज़ और ज़िक्र में लगे रहें'
+                    : 'Stay consistent with daily Salah & remembrance',
+                style: const TextStyle(
                   fontSize: 13,
                   color: NoorIslamApp.textSecondary,
                 ),
@@ -237,9 +353,9 @@ class HomeTabView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        const Text(
-          'Quick Access',
-          style: TextStyle(
+        Text(
+          isUrduHindi ? 'फ़ौरन खुलने वाले सेक्शन' : 'Quick Access',
+          style: const TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w700,
             color: NoorIslamApp.textPrimary,
@@ -251,30 +367,74 @@ class HomeTabView extends StatelessWidget {
             Expanded(
               child: _QuickCard(
                 icon: Icons.access_time_filled_rounded,
-                title: 'Prayers',
-                subtitle: 'Daily schedule',
+                title: isUrduHindi ? 'नमाज़' : 'Prayers',
+                subtitle: isUrduHindi ? 'नमाज़ के वक़्त' : 'Daily schedule',
                 onTap: () => onOpenTab(1),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: _QuickCard(
                 icon: Icons.menu_book_rounded,
-                title: 'Quran',
-                subtitle: 'Surah list',
+                title: isUrduHindi ? 'क़ुरआन' : 'Quran',
+                subtitle: isUrduHindi ? 'सूरह व तर्जुमा' : 'Surah list',
                 onTap: () => onOpenTab(2),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: _QuickCard(
                 icon: Icons.volunteer_activism_rounded,
-                title: 'Dua',
-                subtitle: 'Daily supplications',
+                title: isUrduHindi ? 'दुआ' : 'Dua',
+                subtitle: isUrduHindi ? 'रोज़ की दुआएं' : 'Daily supplications',
                 onTap: () => onOpenTab(3),
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 20),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: NoorIslamApp.cardDark,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: NoorIslamApp.borderDark),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                isUrduHindi
+                    ? featuredDua.titleUrduInDevanagari
+                    : featuredDua.titleEnglish,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: NoorIslamApp.goldAccent,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                featuredDua.arabicText,
+                textDirection: TextDirection.rtl,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: NoorIslamApp.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                isUrduHindi
+                    ? featuredDua.translationUrduInDevanagari
+                    : featuredDua.translationEnglish,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: NoorIslamApp.textSecondary,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -304,7 +464,7 @@ class _QuickCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: NoorIslamApp.cardDark,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF1A4338)),
+          border: Border.all(color: NoorIslamApp.borderDark),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -335,17 +495,21 @@ class _QuickCard extends StatelessWidget {
 }
 
 class PrayersTabView extends StatelessWidget {
-  const PrayersTabView({super.key});
+  final AppLanguage language;
+
+  const PrayersTabView({super.key, required this.language});
 
   @override
   Widget build(BuildContext context) {
-    const List<(String, String)> prayers = <(String, String)>[
-      ('Fajr', '05:04 AM'),
-      ('Sunrise', '06:24 AM'),
-      ('Dhuhr', '11:47 AM'),
-      ('Asr', '02:46 PM'),
-      ('Maghrib', '05:10 PM'),
-      ('Isha', '06:40 PM'),
+    final bool isUrduHindi = language == AppLanguage.urduInDevanagari;
+
+    const List<(String, String, String)> prayers = <(String, String, String)>[
+      ('फ़ज़्र', 'Fajr', '05:04 AM'),
+      ('तुलूअ (सूर्योदय)', 'Sunrise', '06:24 AM'),
+      ('ज़ुहर', 'Dhuhr', '11:47 AM'),
+      ('अस्र', 'Asr', '02:46 PM'),
+      ('मग़रिब', 'Maghrib', '05:10 PM'),
+      ('इशा', 'Isha', '06:40 PM'),
     ];
 
     return ListView.separated(
@@ -354,28 +518,28 @@ class PrayersTabView extends StatelessWidget {
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (BuildContext context, int index) {
         if (index == 0) {
-          return const Text(
-            'Prayer Times',
-            style: TextStyle(
+          return Text(
+            isUrduHindi ? 'नमाज़ के औक़ात' : 'Prayer Times',
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
               color: NoorIslamApp.textPrimary,
             ),
           );
         }
-        final (String name, String time) = prayers[index - 1];
+        final (String urduName, String engName, String time) = prayers[index - 1];
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
             color: NoorIslamApp.cardDark,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFF1A4338)),
+            border: Border.all(color: NoorIslamApp.borderDark),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Text(
-                name,
+                isUrduHindi ? urduName : engName,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -399,73 +563,86 @@ class PrayersTabView extends StatelessWidget {
 }
 
 class QuranTabView extends StatelessWidget {
-  const QuranTabView({super.key});
+  final AppLanguage language;
+
+  const QuranTabView({super.key, required this.language});
 
   @override
   Widget build(BuildContext context) {
-    const List<(String, String, String)> surahs = <(String, String, String)>[
-      ('1', 'Al-Fatihah', 'الفاتحة'),
-      ('2', 'Al-Baqarah', 'البقرة'),
-      ('3', 'Ali \'Imran', 'آل عمران'),
-      ('18', 'Al-Kahf', 'الكهف'),
-      ('36', 'Ya-Sin', 'يس'),
-      ('67', 'Al-Mulk', 'الملك'),
-    ];
+    final bool isUrduHindi = language == AppLanguage.urduInDevanagari;
 
     return ListView.separated(
       padding: const EdgeInsets.all(16),
-      itemCount: surahs.length + 1,
+      itemCount: IslamicData.surahs.length + 1,
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (BuildContext context, int index) {
         if (index == 0) {
-          return const Text(
-            'Quran Surahs',
-            style: TextStyle(
+          return Text(
+            isUrduHindi ? 'क़ुरआन मजीद — सूरह व तर्जुमा' : 'Quran Surahs',
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
               color: NoorIslamApp.textPrimary,
             ),
           );
         }
-        final (String num, String english, String arabic) = surahs[index - 1];
+        final SurahInfo surah = IslamicData.surahs[index - 1];
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: NoorIslamApp.cardDark,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFF1A4338)),
+            border: Border.all(color: NoorIslamApp.borderDark),
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              CircleAvatar(
-                radius: 16,
-                backgroundColor: NoorIslamApp.cardElevated,
-                child: Text(
-                  num,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: NoorIslamApp.emeraldAccent,
+              Row(
+                children: <Widget>[
+                  CircleAvatar(
+                    radius: 16,
+                    backgroundColor: NoorIslamApp.cardElevated,
+                    child: Text(
+                      surah.number,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: NoorIslamApp.emeraldAccent,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  english,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: NoorIslamApp.textPrimary,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      isUrduHindi
+                          ? surah.nameUrduInDevanagari
+                          : surah.nameEnglish,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: NoorIslamApp.textPrimary,
+                      ),
+                    ),
                   ),
-                ),
+                  Text(
+                    surah.nameArabic,
+                    textDirection: TextDirection.rtl,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: NoorIslamApp.goldAccent,
+                    ),
+                  ),
+                ],
               ),
+              const SizedBox(height: 10),
               Text(
-                arabic,
+                isUrduHindi
+                    ? surah.meaningUrduInDevanagari
+                    : surah.meaningEnglish,
                 style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: NoorIslamApp.goldAccent,
+                  fontSize: 13,
+                  color: NoorIslamApp.textSecondary,
                 ),
               ),
             ],
@@ -477,54 +654,63 @@ class QuranTabView extends StatelessWidget {
 }
 
 class DuaTabView extends StatelessWidget {
-  const DuaTabView({super.key});
+  final AppLanguage language;
+
+  const DuaTabView({super.key, required this.language});
 
   @override
   Widget build(BuildContext context) {
-    const List<(String, String)> duas = <(String, String)>[
-      ('Morning Remembrance', 'SubhanAllahi wa bihamdihi'),
-      ('Before Entering Home', 'Bismillahi walajna wa bismillahi kharajna'),
-      ('Seeking Guidance & Ease', 'Rabbana atina fid-dunya hasanatan'),
-      ('Evening Protection', 'A\'udhu bikalimatillahit-tammati min sharri ma khalaq'),
-    ];
+    final bool isUrduHindi = language == AppLanguage.urduInDevanagari;
 
     return ListView.separated(
       padding: const EdgeInsets.all(16),
-      itemCount: duas.length + 1,
+      itemCount: IslamicData.duas.length + 1,
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (BuildContext context, int index) {
         if (index == 0) {
-          return const Text(
-            'Daily Duas',
-            style: TextStyle(
+          return Text(
+            isUrduHindi ? 'रोज़मर्रा की दुआएं' : 'Daily Duas',
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
               color: NoorIslamApp.textPrimary,
             ),
           );
         }
-        final (String title, String transliteration) = duas[index - 1];
+        final DuaInfo dua = IslamicData.duas[index - 1];
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: NoorIslamApp.cardDark,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFF1A4338)),
+            border: Border.all(color: NoorIslamApp.borderDark),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                title,
+                isUrduHindi ? dua.titleUrduInDevanagari : dua.titleEnglish,
                 style: const TextStyle(
                   fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: NoorIslamApp.goldAccent,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                dua.arabicText,
+                textDirection: TextDirection.rtl,
+                style: const TextStyle(
+                  fontSize: 21,
                   fontWeight: FontWeight.w700,
                   color: NoorIslamApp.textPrimary,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
-                transliteration,
+                isUrduHindi
+                    ? dua.translationUrduInDevanagari
+                    : dua.translationEnglish,
                 style: const TextStyle(
                   fontSize: 13,
                   color: NoorIslamApp.emeraldAccent,
