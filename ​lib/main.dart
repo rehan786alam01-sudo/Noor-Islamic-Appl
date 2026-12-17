@@ -29,7 +29,8 @@ void _bootstrapRegistry() {
       titleHindi: 'कलिमाते इस्लाम',
       titleEnglish: 'Kalimahs of Islam',
       subtitleHindi: 'तय्यब, शहादत, तमजीद, तौहीद, इस्तिग़फ़ार व रद्दे कुफ़्र',
-      subtitleEnglish: 'Tayyab, Shahadat, Tamjeed, Tawheed, Istighfar & Radde Kufr',
+      subtitleEnglish:
+          'Tayyab, Shahadat, Tamjeed, Tawheed, Istighfar & Radde Kufr',
     ),
     const <LessonItem>[],
   );
@@ -40,7 +41,8 @@ void _bootstrapRegistry() {
       titleHindi: 'नमाज़ व सूरह',
       titleEnglish: 'Salah / Namaz & Surahs',
       subtitleHindi: 'सना, रुकूअ-सुजूद, अत्तहियात, दुरूद, दुआ, क़ुनूत व सूरह',
-      subtitleEnglish: 'Sana, Ruku-Sujud, Tashahhud, Durood, Dua, Qunoot & Surahs',
+      subtitleEnglish:
+          'Sana, Ruku-Sujud, Tashahhud, Durood, Dua, Qunoot & Surahs',
     ),
     const <LessonItem>[],
   );
@@ -146,6 +148,74 @@ class HomeScreen extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class CategoryLessonsScreen extends StatelessWidget {
+  final LessonCategoryInfo category;
+  final bool useHindi;
+
+  const CategoryLessonsScreen({
+    super.key,
+    required this.category,
+    required this.useHindi,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final lessons = LessonRegistry.getLessons(category.key);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(useHindi ? category.titleHindi : category.titleEnglish),
+      ),
+      body: lessons.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  useHindi
+                      ? 'इस श्रेणी में अभी लेसन जोड़े जाने हैं।'
+                      : 'Lessons are yet to be added in this category.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: lessons.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              itemBuilder: (context, index) {
+                final lesson = lessons[index];
+                return Card(
+                  child: ListTile(
+                    leading: CircleAvatar(child: Text('${index + 1}')),
+                    title: Text(
+                      useHindi ? lesson.titleHindi : lesson.titleEnglish,
+                    ),
+                    subtitle: Text(
+                      useHindi
+                          ? lesson.transliterationHindi
+                          : lesson.transliterationEnglish,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: const Icon(Icons.play_circle_outline),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => LessonPlayerScreen(
+                            lesson: lesson,
+                            useHindi: useHindi,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
     );
   }
 }
