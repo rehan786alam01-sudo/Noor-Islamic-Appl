@@ -84,54 +84,221 @@ class IslamicData {
       meaningEnglish: 'All praise is due to Allah, Lord of the worlds.',
     ),
     SurahInfo(
-      number: '2',
-      nameArabic: 'البقرة',
-      nameUrduInDevanagari: 'सूरह अल-बक़रह',
-      nameEnglish: 'Surah Al-Baqarah',
+      number: '92',
+      nameArabic: 'الليل',
+      nameUrduInDevanagari: 'सूरह अल-लैल (वल्लैलि इज़ा यग़शा)',
+      nameEnglish: 'Surah Al-Layl',
       meaningUrduInDevanagari:
-          'तर्जुमा: यह क़ुरआन पाक है, इसमें कोई शक नहीं, परहेज़गारों के लिए हिदायत है।',
+          'तर्जुमा: क़सम है रात की जब वह छा जाए, और दिन की जब वह चमक उठे।',
       meaningEnglish:
-          'This is the Book about which there is no doubt, a guidance for those conscious of Allah.',
+          'By the night when it covers, and by the day when it appears.',
     ),
     SurahInfo(
-      number: '3',
-      nameArabic: 'آل عمران',
-      nameUrduInDevanagari: 'सूरह आल-इमरान',
-      nameEnglish: 'Surah Ali \'Imran',
+      number: '93',
+      nameArabic: 'الضحى',
+      nameUrduInDevanagari: 'सूरह अद-दुहा',
+      nameEnglish: 'Surah Ad-Duhaa',
       meaningUrduInDevanagari:
-          'तर्जुमा: अल्लाह के सिवा कोई माबूद नहीं, वह ज़िंदा और सबका थामने वाला है।',
+          'तर्जुमा: क़सम है चाश्त (सुबह की रोशनी) की, और रात की जब वह थम जाए।',
       meaningEnglish:
-          'Allah - there is no deity except Him, the Ever-Living, the Sustainer of all existence.',
+          'By the morning brightness, and by the night when it covers with darkness.',
     ),
     SurahInfo(
-      number: '18',
-      nameArabic: 'الكهف',
-      nameUrduInDevanagari: 'सूरह अल-कहफ़',
-      nameEnglish: 'Surah Al-Kahf',
+      number: '94',
+      nameArabic: 'الشرح',
+      nameUrduInDevanagari: 'सूरह अल-इंशिराह (अलम नशरह)',
+      nameEnglish: 'Surah Ash-Sharh',
       meaningUrduInDevanagari:
-          'तर्जुमा: तमाम तारीफ़ें अल्लाह के लिए हैं जिसने अपने बंदे पर किताब उतारी।',
-      meaningEnglish:
-          'All praise is due to Allah, who has sent down upon His Servant the Book.',
+          'तर्जुमा: बेशक हर तंगी के साथ आसानी है।',
+      meaningEnglish: 'Indeed, with hardship comes ease.',
     ),
     SurahInfo(
-      number: '36',
-      nameArabic: 'يس',
-      nameUrduInDevanagari: 'सूरह यासीन',
-      nameEnglish: 'Surah Ya-Sin',
+      number: '95',
+      nameArabic: 'التين',
+      nameUrduInDevanagari: 'सूरह अत-तीन',
+      nameEnglish: 'Surah At-Tin',
       meaningUrduInDevanagari:
-          'तर्जुमा: बेशक क़ुरआन हिकमत वाला है, आप यक़ीनन रसूलों में से हैं।',
+          'तर्जुमा: यक़ीनन हमने इंसान को बेहतरीन सांचे में पैदा किया।',
       meaningEnglish:
-          'By the wise Quran, indeed you are from among the messengers.',
+          'We have certainly created man in the best of stature.',
     ),
     SurahInfo(
-      number: '67',
-      nameArabic: 'الملك',
-      nameUrduInDevanagari: 'सूरह अल-मुल्क',
-      nameEnglish: 'Surah Al-Mulk',
+      number: '96',
+      nameArabic: 'العلق',
+      nameUrduInDevanagari: 'सूरह अल-अलक़ (इक़रा)',
+      nameEnglish: 'Surah Al-Alaq',
       meaningUrduInDevanagari:
-          'तर्जुमा: बड़ी बरकत वाला है वह जिसके हाथ में बादशाही है और वह हर चीज़ पर क़ादिर है।',
+          'तर्जुमा: पढ़ो अपने रब के नाम से जिसने पैदा किया।',
+      meaningEnglish: 'Recite in the name of your Lord who created.',
+    ),
+    SurahInfo(
+      number: '97',
+      nameArabic: 'القدر',
+      nameUrduInDevanagari: 'सूरह अल-क़द्र (इन्ना अंज़ल्नाह)',
+      nameEnglish: 'Surah Al-Qadr',
+      meaningUrduInDevanagari:
+          'तर्जुमा: बेशक हमने इस क़ुरआन को शब-ए-क़द्र में उतारा।',
       meaningEnglish:
-          'Blessed is He in whose hand is dominion, and He is over all things competent.',
+          'Indeed, We sent the Quran down during the Night of Decree.',
+    ),
+    SurahInfo(
+      number: '98',
+      nameArabic: 'البينة',
+      nameUrduInDevanagari: 'सूरह अल-बय्यिनह',
+      nameEnglish: 'Surah Al-Bayyinah',
+      meaningUrduInDevanagari:
+          'तर्जुमा: उन्हें सिर्फ़ यही हुक्म दिया गया था कि अल्लाह की इबादत खालिस नियत से करें।',
+      meaningEnglish:
+          'They were only commanded to worship Allah, being sincere to Him in religion.',
+    ),
+    SurahInfo(
+      number: '99',
+      nameArabic: 'الزلزلة',
+      nameUrduInDevanagari: 'सूरह अज़-ज़लज़लह',
+      nameEnglish: 'Surah Az-Zalzalah',
+      meaningUrduInDevanagari:
+          'तर्जुमा: तो जो ज़रा बराबर भी नेकी करेगा, वह उसे देख लेगा।',
+      meaningEnglish:
+          'So whoever does an atom\'s weight of good will see it.',
+    ),
+    SurahInfo(
+      number: '100',
+      nameArabic: 'العاديات',
+      nameUrduInDevanagari: 'सूरह अल-आदियात',
+      nameEnglish: 'Surah Al-Adiyat',
+      meaningUrduInDevanagari:
+          'तर्जुमा: बेशक इंसान अपने रब का बड़ा नाशुक्रा है।',
+      meaningEnglish: 'Indeed, mankind, to his Lord, is ungrateful.',
+    ),
+    SurahInfo(
+      number: '101',
+      nameArabic: 'القارعة',
+      nameUrduInDevanagari: 'सूरह अल-क़ारिअह',
+      nameEnglish: 'Surah Al-Qari\'ah',
+      meaningUrduInDevanagari:
+          'तर्जुमा: तो जिसके नेकियों के पलड़े भारी होंगे, वह पसंदीदा ऐश में होगा।',
+      meaningEnglish:
+          'Then as for one whose scales are heavy with good deeds, he will be in a pleasant life.',
+    ),
+    SurahInfo(
+      number: '102',
+      nameArabic: 'التكاثر',
+      nameUrduInDevanagari: 'सूरह अत-तकासुर',
+      nameEnglish: 'Surah At-Takathur',
+      meaningUrduInDevanagari:
+          'तर्जुमा: ज़्यादती की चाहत ने तुम्हें ग़फ़लत में डाल दिया।',
+      meaningEnglish: 'Competition in worldly increase diverts you.',
+    ),
+    SurahInfo(
+      number: '103',
+      nameArabic: 'العصر',
+      nameUrduInDevanagari: 'सूरह अल-अस्र',
+      nameEnglish: 'Surah Al-Asr',
+      meaningUrduInDevanagari:
+          'तर्जुमा: ज़माने की क़सम! बेशक इंसान ख़सारे (नुक़सान) में है।',
+      meaningEnglish: 'By time, indeed mankind is in loss.',
+    ),
+    SurahInfo(
+      number: '104',
+      nameArabic: 'الهمزة',
+      nameUrduInDevanagari: 'सूरह अल-हुमज़ह',
+      nameEnglish: 'Surah Al-Humazah',
+      meaningUrduInDevanagari:
+          'तर्जुमा: तबाही है हर ताना देने वाले और ऐब निकालने वाले के लिए।',
+      meaningEnglish: 'Woe to every scorner and mocker.',
+    ),
+    SurahInfo(
+      number: '105',
+      nameArabic: 'الفيل',
+      nameUrduInDevanagari: 'सूरह अल-फ़ील',
+      nameEnglish: 'Surah Al-Fil',
+      meaningUrduInDevanagari:
+          'तर्जुमा: क्या तुमने नहीं देखा कि तुम्हारे रब ने हाथी वालों के साथ क्या किया?',
+      meaningEnglish:
+          'Have you not considered how your Lord dealt with the companions of the elephant?',
+    ),
+    SurahInfo(
+      number: '106',
+      nameArabic: 'قريش',
+      nameUrduInDevanagari: 'सूरह क़ुरैश',
+      nameEnglish: 'Surah Quraysh',
+      meaningUrduInDevanagari:
+          'तर्जुमा: तो उन्हें इस घर (काबा) के रब की इबादत करनी चाहिए।',
+      meaningEnglish: 'Let them worship the Lord of this House.',
+    ),
+    SurahInfo(
+      number: '107',
+      nameArabic: 'الماعون',
+      nameUrduInDevanagari: 'सूरह अल-माऊन',
+      nameEnglish: 'Surah Al-Ma\'un',
+      meaningUrduInDevanagari:
+          'तर्जुमा: फिर तबाही है उन नमाज़ियों के लिए जो अपनी नमाज़ से ग़ाफ़िल हैं।',
+      meaningEnglish: 'So woe to those who pray but are heedless of their prayer.',
+    ),
+    SurahInfo(
+      number: '108',
+      nameArabic: 'الكوثر',
+      nameUrduInDevanagari: 'सूरह अल-कौसर',
+      nameEnglish: 'Surah Al-Kawthar',
+      meaningUrduInDevanagari:
+          'तर्जुमा: बेशक हमने आपको कौसर अता किया, तो अपने रब के लिए नमाज़ पढ़ें और क़ुर्बानी करें।',
+      meaningEnglish:
+          'Indeed, We have granted you Al-Kawthar. So pray to your Lord and sacrifice.',
+    ),
+    SurahInfo(
+      number: '109',
+      nameArabic: 'الكافرون',
+      nameUrduInDevanagari: 'सूरह अल-काफ़िरून',
+      nameEnglish: 'Surah Al-Kafirun',
+      meaningUrduInDevanagari:
+          'तर्जुमा: तुम्हारे लिए तुम्हारा दीन और मेरे लिए मेरा दीन।',
+      meaningEnglish: 'For you is your religion, and for me is my religion.',
+    ),
+    SurahInfo(
+      number: '110',
+      nameArabic: 'النصر',
+      nameUrduInDevanagari: 'सूरह अन-नस्र',
+      nameEnglish: 'Surah An-Nasr',
+      meaningUrduInDevanagari:
+          'तर्जुमा: जब अल्लाह की मदद और फ़तह आ जाए तो अपने रब की हम्द व तस्बीह करें।',
+      meaningEnglish:
+          'When the victory of Allah has come and the conquest, then exalt Him with praise.',
+    ),
+    SurahInfo(
+      number: '111',
+      nameArabic: 'المسد',
+      nameUrduInDevanagari: 'सूरह अल-मसद (लहब)',
+      nameEnglish: 'Surah Al-Masad',
+      meaningUrduInDevanagari:
+          'तर्जुमा: टूट जाएं अबू लहब के दोनों हाथ और वह बर्बाद हो जाए।',
+      meaningEnglish: 'May the hands of Abu Lahab be ruined, and ruined is he.',
+    ),
+    SurahInfo(
+      number: '112',
+      nameArabic: 'الإخلاص',
+      nameUrduInDevanagari: 'सूरह अल-इख़लास',
+      nameEnglish: 'Surah Al-Ikhlas',
+      meaningUrduInDevanagari:
+          'तर्जुमा: कह दो कि वह अल्लाह एक है, अल्लाह बेनियाज़ है।',
+      meaningEnglish: 'Say, He is Allah, who is One. Allah, the Eternal Refuge.',
+    ),
+    SurahInfo(
+      number: '113',
+      nameArabic: 'الفلق',
+      nameUrduInDevanagari: 'सूरह अल-फ़लक़',
+      nameEnglish: 'Surah Al-Falaq',
+      meaningUrduInDevanagari:
+          'तर्जुमा: कह दो मैं सुबह के रब की पनाह माँगता हूँ।',
+      meaningEnglish: 'Say, I seek refuge in the Lord of daybreak.',
+    ),
+    SurahInfo(
+      number: '114',
+      nameArabic: 'الناس',
+      nameUrduInDevanagari: 'सूरह अन-नास',
+      nameEnglish: 'Surah An-Nas',
+      meaningUrduInDevanagari:
+          'तर्जुमा: कह दो मैं लोगों के रब की पनाह माँगता हूँ।',
+      meaningEnglish: 'Say, I seek refuge in the Lord of mankind.',
     ),
   ];
 
