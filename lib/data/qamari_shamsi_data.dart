@@ -92,4 +92,9 @@ class QamariShamsiData {
           arabic: 'هُمُ الْمُفْلِحُونَ',
           hindiReading: 'हुमुलमुफ़लिह़ूना',
           englishReading: 'Humul Muflihuna',
-          ruleType: LamRuleType.
+          ruleType: LamRuleType.qamari,
+        ),
+      ],
+    ),
+  ];
+}
