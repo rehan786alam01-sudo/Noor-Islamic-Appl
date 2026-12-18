@@ -34,7 +34,7 @@ class YaLeenData {
   static const String mustaliNoteEnglish =
       'Blue-colored letters are Hurufe Mustali; pronounce them with a full/heavy sound.';
 
-  // दाएँ से बाएँ (RTL) क्रम में सभी 6 पंक्तियाँ (कुल 28 हर्फ़)
+  // दाएँ से बाएँ (RTL) क्रम में पंक्तियाँ
   static const List<YaLeenRow> rows = <YaLeenRow>[
     // Row 1 (RTL: right to left)
     YaLeenRow(
@@ -220,4 +220,12 @@ class YaLeenData {
           englishReading: 'Mai',
         ),
         YaLeenCardItem(
-          id: 'r5_noon_
+          id: 'r5_noon_ya_leen',
+          arabic: 'نَيْ',
+          hindiReading: 'नइ',
+          englishReading: 'Nai',
+        ),
+      ],
+    ),
+  ];
+}
