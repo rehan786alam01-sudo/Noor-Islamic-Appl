@@ -143,7 +143,8 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialIndex.clamp(0, widget.lessons.length - 1);
+    final int maxIndex = widget.lessons.isEmpty ? 0 : widget.lessons.length - 1;
+    _currentIndex = widget.initialIndex.clamp(0, maxIndex);
     _pageController = PageController(initialPage: _currentIndex);
   }
 
@@ -155,7 +156,9 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   }
 
   void _onTileTap(int tileIndex) {
+    if (tileIndex < 0 || tileIndex >= _takhtiTiles.length) return;
     final LessonTileData tile = _takhtiTiles[tileIndex];
+
     setState(() {
       _activeTileIndex = tileIndex;
       if (_isHifzMode) {
@@ -163,6 +166,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
       }
     });
 
+    if (!mounted) return;
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     messenger.clearSnackBars();
     messenger.showSnackBar(
@@ -179,26 +183,32 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
 
   void _startAutoPlay() {
     _stopAutoPlay();
-    if (widget.lessons.isEmpty) return;
+    if (widget.lessons.isEmpty || _takhtiTiles.isEmpty) return;
 
-    setState(() => _isPlaying = true);
     int step = _activeTileIndex ?? 0;
-    if (step >= _takhtiTiles.length) step = 0;
+    if (step < 0 || step >= _takhtiTiles.length) step = 0;
 
-    setState(() => _activeTileIndex = step);
+    setState(() {
+      _isPlaying = true;
+      _activeTileIndex = step;
+    });
 
     _autoPlayTimer = Timer.periodic(const Duration(milliseconds: 1100), (_) {
       if (!mounted) return;
-      step++;
-      if (step < _takhtiTiles.length) {
+
+      if (step + 1 < _takhtiTiles.length) {
+        step++;
         setState(() => _activeTileIndex = step);
       } else if (_isRepeat) {
         step = 0;
-        setState(() => _activeTileIndex = step);
+        setState(() {
+          _activeTileIndex = step;
+          _revealedTiles.clear();
+        });
       } else if (_currentIndex < widget.lessons.length - 1) {
-        _goToPage(_currentIndex + 1, keepPlaying: true);
         step = 0;
-        setState(() => _activeTileIndex = 0);
+        _goToPage(_currentIndex + 1, keepPlaying: true);
+        setState(() => _activeTileIndex = step);
       } else {
         _stopAutoPlay();
       }
@@ -226,7 +236,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
 
     setState(() {
       _currentIndex = newIndex;
-      _activeTileIndex = null;
+      _activeTileIndex = keepPlaying ? 0 : null;
       _revealedTiles.clear();
     });
 
@@ -261,6 +271,17 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.lessons.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: Text(widget.useHindi ? 'लेसन' : 'Lesson')),
+        body: Center(
+          child: Text(
+            widget.useHindi ? 'कोई लेसन उपलब्ध नहीं है।' : 'No lessons available.',
+          ),
+        ),
+      );
+    }
+
     final LessonItem currentItem = widget.lessons[_currentIndex];
     final ColorScheme scheme = Theme.of(context).colorScheme;
 
