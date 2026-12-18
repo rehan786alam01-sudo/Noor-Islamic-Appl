@@ -112,10 +112,14 @@ class LessonPlayerScreen extends StatefulWidget {
 }
 
 class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
+  late final PageController _pageController;
   late int _currentIndex;
   int? _activeTileIndex;
+  final Set<int> _revealedTiles = <int>{};
+
   bool _isPlaying = false;
   bool _isRepeat = false;
+  bool _isHifzMode = false;
   Timer? _autoPlayTimer;
 
   static const List<LessonTileData> _takhtiTiles = <LessonTileData>[
@@ -139,22 +143,26 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialIndex;
+    _currentIndex = widget.initialIndex.clamp(0, widget.lessons.length - 1);
+    _pageController = PageController(initialPage: _currentIndex);
   }
 
   @override
   void dispose() {
     _stopAutoPlay();
+    _pageController.dispose();
     super.dispose();
   }
 
-  LessonItem get _currentItem => widget.lessons[_currentIndex];
-
-  void _highlightTile(int tileIndex, {required bool showToast}) {
+  void _onTileTap(int tileIndex) {
     final LessonTileData tile = _takhtiTiles[tileIndex];
-    setState(() => _activeTileIndex = tileIndex);
+    setState(() {
+      _activeTileIndex = tileIndex;
+      if (_isHifzMode) {
+        _revealedTiles.add(tileIndex);
+      }
+    });
 
-    if (!showToast) return;
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     messenger.clearSnackBars();
     messenger.showSnackBar(
@@ -171,23 +179,26 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
 
   void _startAutoPlay() {
     _stopAutoPlay();
-    setState(() => _isPlaying = true);
+    if (widget.lessons.isEmpty) return;
 
+    setState(() => _isPlaying = true);
     int step = _activeTileIndex ?? 0;
     if (step >= _takhtiTiles.length) step = 0;
-    _highlightTile(step, showToast: false);
+
+    setState(() => _activeTileIndex = step);
 
     _autoPlayTimer = Timer.periodic(const Duration(milliseconds: 1100), (_) {
       if (!mounted) return;
       step++;
       if (step < _takhtiTiles.length) {
-        _highlightTile(step, showToast: false);
+        setState(() => _activeTileIndex = step);
       } else if (_isRepeat) {
         step = 0;
-        _highlightTile(step, showToast: false);
+        setState(() => _activeTileIndex = step);
       } else if (_currentIndex < widget.lessons.length - 1) {
-        _goTo(_currentIndex + 1, keepPlaying: true);
-        step = -1;
+        _goToPage(_currentIndex + 1, keepPlaying: true);
+        step = 0;
+        setState(() => _activeTileIndex = 0);
       } else {
         _stopAutoPlay();
       }
@@ -202,13 +213,30 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     }
   }
 
-  void _goTo(int newIndex, {bool keepPlaying = false}) {
+  void _toggleHifzMode() {
+    setState(() {
+      _isHifzMode = !_isHifzMode;
+      _revealedTiles.clear();
+    });
+  }
+
+  void _goToPage(int newIndex, {bool keepPlaying = false}) {
     if (newIndex < 0 || newIndex >= widget.lessons.length) return;
     if (!keepPlaying) _stopAutoPlay();
+
     setState(() {
       _currentIndex = newIndex;
       _activeTileIndex = null;
+      _revealedTiles.clear();
     });
+
+    if (_pageController.hasClients && _pageController.page?.round() != newIndex) {
+      _pageController.animateToPage(
+        newIndex,
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeInOut,
+      );
+    }
   }
 
   void _showInfoDialog() {
@@ -218,8 +246,8 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
         title: Text(widget.useHindi ? 'इस्तेमाल का तरीका' : 'How to Use'),
         content: Text(
           widget.useHindi
-              ? '• किसी अक्षर को छूने पर वह हाइलाइट होगा (ऑडियो जुड़ने पर आवाज़ आएगी)।\n• Play से क्रमवार पढ़ना शुरू होगा।\n• Stop से रुक जाएगा।\n• Repeat से पेज दोहराया जाएगा।\n• आगे / पीछे से तख़्ती बदलेगी।'
-              : '• Tap a letter to highlight it (audio plays once wired).\n• Play reads sequentially.\n• Stop pauses playback.\n• Repeat loops the page.\n• Next / Prev changes lessons.',
+              ? '• पन्ने दाएँ-बाएँ घसकाकर पेज बदलें।\n• अक्षर छूने पर हाइलाइट व नाम दिखेगा।\n• हिफ़्ज़ बटन से अक्षर छुपाकर याद करें (छूने पर खुलेगा)।\n• Play से चेन में पढ़ना शुरू होगा, Stop से रुकेगा, Repeat से दोहराएगा।'
+              : '• Swipe left/right to change pages.\n• Tap a tile to highlight and preview.\n• Hifz mode hides letters until tapped.\n• Play starts chain playback, Stop pauses, Repeat loops.',
         ),
         actions: <Widget>[
           TextButton(
@@ -233,17 +261,15 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final LessonItem item = _currentItem;
+    final LessonItem currentItem = widget.lessons[_currentIndex];
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final String? readingText =
-        widget.useHindi ? item.hindiReading : item.englishReading;
-    final String? ruleNoteText =
-        widget.useHindi ? item.ruleNoteHindi : item.ruleNoteEnglish;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF6F6C9),
       appBar: AppBar(
-        title: Text(widget.useHindi ? item.titleHindi : item.titleEnglish),
+        title: Text(
+          widget.useHindi ? currentItem.titleHindi : currentItem.titleEnglish,
+        ),
         actions: <Widget>[
           Center(
             child: Padding(
@@ -256,142 +282,151 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: <Widget>[
-          if ((readingText != null && readingText.isNotEmpty) ||
-              (ruleNoteText != null && ruleNoteText.isNotEmpty))
-            Container(
-              width: double.infinity,
-              margin: const EdgeInsets.fromLTRB(12, 10, 12, 4),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.black12),
-              ),
-              child: Text(
-                [
-                  if (readingText != null && readingText.isNotEmpty) readingText,
-                  if (ruleNoteText != null && ruleNoteText.isNotEmpty) ruleNoteText,
-                ].join(' • '),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12.5),
-              ),
+      body: PageView.builder(
+        controller: _pageController,
+        itemCount: widget.lessons.length,
+        onPageChanged: (int page) {
+          _stopAutoPlay();
+          setState(() {
+            _currentIndex = page;
+            _activeTileIndex = null;
+            _revealedTiles.clear();
+          });
+        },
+        itemBuilder: (BuildContext context, int pageIndex) {
+          return GridView.builder(
+            padding: const EdgeInsets.all(12),
+            itemCount: _takhtiTiles.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: 0.92,
             ),
-          Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.all(12),
-              itemCount: _takhtiTiles.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: 0.92,
-              ),
-              itemBuilder: (BuildContext context, int index) {
-                final LessonTileData tile = _takhtiTiles[index];
-                final bool isSelected = _activeTileIndex == index;
+            itemBuilder: (BuildContext context, int index) {
+              final LessonTileData tile = _takhtiTiles[index];
+              final bool isSelected =
+                  pageIndex == _currentIndex && _activeTileIndex == index;
+              final bool hideLetter =
+                  _isHifzMode && !_revealedTiles.contains(index) && !isSelected;
 
-                return InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: () => _highlightTile(index, showToast: true),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? Colors.amber.withValues(alpha: 0.35)
-                          : Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: isSelected ? scheme.primary : Colors.black26,
-                        width: isSelected ? 2.5 : 1,
-                      ),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        Text(
-                          widget.useHindi ? tile.labelHindi : tile.labelEnglish,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Colors.black87,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          tile.arabic,
-                          style: TextStyle(
-                            fontSize: 42,
-                            fontWeight: FontWeight.bold,
-                            color: tile.color,
-                          ),
-                        ),
-                      ],
+              return InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => _onTileTap(index),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? Colors.amber.withValues(alpha: 0.35)
+                        : Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: isSelected ? scheme.primary : Colors.black26,
+                      width: isSelected ? 2.5 : 1,
                     ),
                   ),
-                );
-              },
-            ),
-          ),
-        ],
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        hideLetter
+                            ? (widget.useHindi ? 'हिफ़्ज़' : 'Hifz')
+                            : (widget.useHindi
+                                ? tile.labelHindi
+                                : tile.labelEnglish),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        hideLetter ? '؟' : tile.arabic,
+                        style: TextStyle(
+                          fontSize: hideLetter ? 34 : 42,
+                          fontWeight: FontWeight.bold,
+                          color: hideLetter ? Colors.grey : tile.color,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
       ),
       bottomNavigationBar: SafeArea(
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
           color: scheme.secondaryContainer,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: <Widget>[
-              IconButton(
-                tooltip: 'Home',
-                onPressed: () {
-                  _stopAutoPlay();
-                  Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
-                },
-                icon: const Icon(Icons.home),
-              ),
-              IconButton(
-                tooltip: 'Play',
-                onPressed: _startAutoPlay,
-                icon: Icon(
-                  Icons.play_arrow,
-                  color: _isPlaying ? Colors.green.shade800 : null,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: <Widget>[
+                IconButton(
+                  tooltip: 'Home',
+                  onPressed: () {
+                    _stopAutoPlay();
+                    Navigator.of(context)
+                        .popUntil((Route<dynamic> r) => r.isFirst);
+                  },
+                  icon: const Icon(Icons.home),
                 ),
-              ),
-              IconButton(
-                tooltip: 'Stop',
-                onPressed: _stopAutoPlay,
-                icon: const Icon(Icons.stop, color: Colors.red),
-              ),
-              IconButton(
-                tooltip: 'Repeat',
-                onPressed: () => setState(() => _isRepeat = !_isRepeat),
-                icon: Icon(
-                  Icons.repeat,
-                  color: _isRepeat ? scheme.primary : null,
+                TextButton.icon(
+                  onPressed: _toggleHifzMode,
+                  icon: Icon(
+                    _isHifzMode ? Icons.visibility_off : Icons.menu_book,
+                    size: 18,
+                  ),
+                  label: Text(
+                    _isHifzMode
+                        ? (widget.useHindi ? 'हिफ़्ज़' : 'Hifz')
+                        : (widget.useHindi ? 'नॉर्मल' : 'Normal'),
+                  ),
                 ),
-              ),
-              TextButton(
-                onPressed: _currentIndex < widget.lessons.length - 1
-                    ? () => _goTo(_currentIndex + 1)
-                    : null,
-                child: Text(widget.useHindi ? 'आगे' : 'Next'),
-              ),
-              TextButton(
-                onPressed:
-                    _currentIndex > 0 ? () => _goTo(_currentIndex - 1) : null,
-                child: Text(widget.useHindi ? 'पीछे' : 'Prev'),
-              ),
-              IconButton(
-                tooltip: 'Info',
-                onPressed: _showInfoDialog,
-                icon: const Icon(Icons.info_outline),
-              ),
-            ],
+                IconButton(
+                  tooltip: 'Play',
+                  onPressed: _startAutoPlay,
+                  icon: Icon(
+                    Icons.play_arrow,
+                    color: _isPlaying ? Colors.green.shade800 : null,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Stop',
+                  onPressed: _stopAutoPlay,
+                  icon: const Icon(Icons.stop, color: Colors.red),
+                ),
+                IconButton(
+                  tooltip: 'Repeat',
+                  onPressed: () => setState(() => _isRepeat = !_isRepeat),
+                  icon: Icon(
+                    Icons.repeat,
+                    color: _isRepeat ? scheme.primary : null,
+                  ),
+                ),
+                TextButton(
+                  onPressed: _currentIndex > 0
+                      ? () => _goToPage(_currentIndex - 1)
+                      : null,
+                  child: Text(widget.useHindi ? 'पीछे' : 'Prev'),
+                ),
+                TextButton(
+                  onPressed: _currentIndex < widget.lessons.length - 1
+                      ? () => _goToPage(_currentIndex + 1)
+                      : null,
+                  child: Text(widget.useHindi ? 'आगे' : 'Next'),
+                ),
+                IconButton(
+                  tooltip: 'Info',
+                  onPressed: _showInfoDialog,
+                  icon: const Icon(Icons.info_outline),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 }
-
