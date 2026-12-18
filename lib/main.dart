@@ -5,7 +5,9 @@ import 'games/memory_game_screen.dart';
 import 'models/lesson_item.dart';
 import 'registry/lesson_registry.dart';
 import 'screens/lesson_player_screen.dart';
+import 'services/ad_service.dart';
 import 'theme/noor_colors.dart';
+import 'widgets/rewarded_ad_button.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -90,6 +92,19 @@ class NoorMuslimApp extends StatefulWidget {
 
 class _NoorMuslimAppState extends State<NoorMuslimApp> {
   bool _useHindi = true;
+  final AdService _adService = AdService();
+
+  @override
+  void initState() {
+    super.initState();
+    _adService.initialize();
+  }
+
+  @override
+  void dispose() {
+    _adService.dispose();
+    super.dispose();
+  }
 
   void _toggleLanguage() {
     setState(() {
@@ -133,6 +148,7 @@ class _NoorMuslimAppState extends State<NoorMuslimApp> {
       home: HomeScreen(
         useHindi: _useHindi,
         onToggleLanguage: _toggleLanguage,
+        adService: _adService,
       ),
     );
   }
@@ -141,11 +157,13 @@ class _NoorMuslimAppState extends State<NoorMuslimApp> {
 class HomeScreen extends StatelessWidget {
   final bool useHindi;
   final VoidCallback onToggleLanguage;
+  final AdService adService;
 
   const HomeScreen({
     super.key,
     required this.useHindi,
     required this.onToggleLanguage,
+    required this.adService,
   });
 
   @override
@@ -183,10 +201,10 @@ class HomeScreen extends StatelessWidget {
                 horizontal: 16,
                 vertical: 10,
               ),
-              leading: CircleAvatar(
+              leading: const CircleAvatar(
                 backgroundColor: NoorColors.accentGold,
                 foregroundColor: NoorColors.inkDark,
-                child: const Icon(Icons.extension),
+                child: Icon(Icons.extension),
               ),
               title: Text(
                 useHindi ? 'मेमोरी गेम' : 'Memory Game',
@@ -212,6 +230,11 @@ class HomeScreen extends StatelessWidget {
                 );
               },
             ),
+          ),
+          const SizedBox(height: 14),
+          RewardedAdButton(
+            adService: adService,
+            label: useHindi ? 'Rewarded Ad देखें' : 'Watch Rewarded Ad',
           ),
         ],
       ),
