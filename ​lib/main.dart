@@ -12,19 +12,15 @@ void main() {
 void _bootstrapRegistry() {
   if (LessonRegistry.categories.isNotEmpty) return;
 
-  LessonRegistry.registerCategory(
-    const LessonCategoryInfo(
+  const List<LessonCategoryInfo> initialCategories = <LessonCategoryInfo>[
+    LessonCategoryInfo(
       key: 'qaida_qawaid',
       titleHindi: 'क़ायदा व क़वायद',
       titleEnglish: 'Qaida & Qawaid',
       subtitleHindi: 'ज़बर, ज़ेर, पेश, तशदीद, मश्क़ व रस्मुल ख़त',
       subtitleEnglish: 'Harakat, Tashdeed, Mashq & Rasmul Khat',
     ),
-    const <LessonItem>[],
-  );
-
-  LessonRegistry.registerCategory(
-    const LessonCategoryInfo(
+    LessonCategoryInfo(
       key: 'kalimat_islam',
       titleHindi: 'कलिमाते इस्लाम',
       titleEnglish: 'Kalimahs of Islam',
@@ -32,11 +28,7 @@ void _bootstrapRegistry() {
       subtitleEnglish:
           'Tayyab, Shahadat, Tamjeed, Tawheed, Istighfar & Radde Kufr',
     ),
-    const <LessonItem>[],
-  );
-
-  LessonRegistry.registerCategory(
-    const LessonCategoryInfo(
+    LessonCategoryInfo(
       key: 'namaz_surah',
       titleHindi: 'नमाज़ व सूरह',
       titleEnglish: 'Salah / Namaz & Surahs',
@@ -44,8 +36,11 @@ void _bootstrapRegistry() {
       subtitleEnglish:
           'Sana, Ruku-Sujud, Tashahhud, Durood, Dua, Qunoot & Surahs',
     ),
-    const <LessonItem>[],
-  );
+  ];
+
+  for (final LessonCategoryInfo category in initialCategories) {
+    LessonRegistry.registerCategory(category, const <LessonItem>[]);
+  }
 }
 
 class NoorMuslimApp extends StatefulWidget {
@@ -93,12 +88,12 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final categories = LessonRegistry.categories;
+    final List<LessonCategoryInfo> categories = LessonRegistry.categories;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(useHindi ? 'नूर मुस्लिम' : 'Noor Muslim'),
-        actions: [
+        actions: <Widget>[
           TextButton.icon(
             onPressed: onToggleLanguage,
             icon: const Icon(Icons.translate),
@@ -109,10 +104,11 @@ class HomeScreen extends StatelessWidget {
       body: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: categories.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final cat = categories[index];
-          final lessonCount = LessonRegistry.getLessons(cat.key).length;
+        separatorBuilder: (BuildContext context, int index) =>
+            const SizedBox(height: 12),
+        itemBuilder: (BuildContext context, int index) {
+          final LessonCategoryInfo cat = categories[index];
+          final int lessonCount = LessonRegistry.getLessons(cat.key).length;
 
           return Card(
             elevation: 1,
@@ -136,7 +132,7 @@ class HomeScreen extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute(
+                  MaterialPageRoute<void>(
                     builder: (_) => CategoryLessonsScreen(
                       category: cat,
                       useHindi: useHindi,
@@ -164,7 +160,7 @@ class CategoryLessonsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lessons = LessonRegistry.getLessons(category.key);
+    final List<LessonItem> lessons = LessonRegistry.getLessons(category.key);
 
     return Scaffold(
       appBar: AppBar(
@@ -185,9 +181,10 @@ class CategoryLessonsScreen extends StatelessWidget {
           : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: lessons.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final lesson = lessons[index];
+              separatorBuilder: (BuildContext context, int index) =>
+                  const SizedBox(height: 10),
+              itemBuilder: (BuildContext context, int index) {
+                final LessonItem lesson = lessons[index];
                 return Card(
                   child: ListTile(
                     leading: CircleAvatar(child: Text('${index + 1}')),
@@ -204,7 +201,7 @@ class CategoryLessonsScreen extends StatelessWidget {
                     trailing: const Icon(Icons.play_circle_outline),
                     onTap: () {
                       Navigator.of(context).push(
-                        MaterialPageRoute(
+                        MaterialPageRoute<void>(
                           builder: (_) => LessonPlayerScreen(
                             lesson: lesson,
                             useHindi: useHindi,
