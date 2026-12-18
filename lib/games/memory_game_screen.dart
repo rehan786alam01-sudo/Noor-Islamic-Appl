@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 
+typedef MemoryLetterMap = Map<String, String>;
+
 enum MemoryDifficulty {
   easy('आसान', 4, 2), // 4 कार्ड = 2 जोड़े
   medium('मध्यम', 6, 2), // 6 कार्ड = 3 जोड़े
@@ -15,7 +17,7 @@ enum MemoryDifficulty {
 }
 
 class MemoryLetterPool {
-  static const List> letters = >[
+  static const List<MemoryLetterMap> letters = <MemoryLetterMap>[
     <String, String>{'ar': 'ا', 'hi': 'अलिफ़'},
     <String, String>{'ar': 'ب', 'hi': 'बा'},
     <String, String>{'ar': 'ت', 'hi': 'ता'},
@@ -88,16 +90,15 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
   void _startGame(MemoryDifficulty difficulty) {
     _flipBackTimer?.cancel();
     final Random random = Random();
-    final List> pool =
-        List>.from(MemoryLetterPool.letters)
-          ..shuffle(random);
+    final List<MemoryLetterMap> pool =
+        List<MemoryLetterMap>.from(MemoryLetterPool.letters)..shuffle(random);
 
     final int pairCount = difficulty.cardCount ~/ 2;
     final List<_MemoryCardModel> deck = <_MemoryCardModel>[];
     int uidCounter = 0;
 
     for (int i = 0; i < pairCount; i++) {
-      final Map<String, String> item = pool[i];
+      final MemoryLetterMap item = pool[i];
       final String id = item['ar']!;
       final String ar = item['ar']!;
       final String hi = item['hi']!;
