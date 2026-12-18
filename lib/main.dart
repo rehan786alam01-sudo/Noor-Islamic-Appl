@@ -47,15 +47,24 @@ void _bootstrapRegistry() {
   final List<LessonItem> namazLessons = <LessonItem>[];
 
   for (final LessonRegistryEntry entry in NoorDataRegistry.entries) {
+    final String categoryKey = entry.id.startsWith('namaz_')
+        ? 'namaz_surah'
+        : (entry.id.startsWith('kalima_') ? 'kalimat_islam' : 'qaida_qawaid');
+
     final LessonItem item = LessonItem(
       id: entry.id,
-      title: entry.className,
-      filePath: entry.filePath,
+      category: categoryKey,
+      titleHindi: entry.className,
+      titleEnglish: entry.className,
+      extra: <String, dynamic>{
+        'filePath': entry.filePath,
+        'accessor': entry.accessor,
+      },
     );
 
-    if (entry.id.startsWith('namaz_')) {
+    if (categoryKey == 'namaz_surah') {
       namazLessons.add(item);
-    } else if (entry.id.startsWith('kalima_')) {
+    } else if (categoryKey == 'kalimat_islam') {
       kalimatLessons.add(item);
     } else {
       qaidaLessons.add(item);
