@@ -34,7 +34,7 @@ class YaMaddaData {
   static const String mustaliNoteEnglish =
       'Blue-colored letters are Hurufe Mustali; pronounce them with a full/heavy sound.';
 
-  // दाएँ से बाएँ (RTL) क्रम में सभी 6 पंक्तियाँ (कुल 28 हर्फ़)
+  // दाएँ से बाएँ (RTL) क्रम में पंक्तियाँ
   static const List<YaMaddaRow> rows = <YaMaddaRow>[
     // Row 1 (RTL: right to left)
     YaMaddaRow(
@@ -215,7 +215,7 @@ class YaMaddaData {
         ),
         YaMaddaCardItem(
           id: 'r5_meem_ya',
-          arabic: 'مِي',
+          arabic: 'मِي',
           hindiReading: 'मी',
           englishReading: 'Mi',
         ),
@@ -239,4 +239,18 @@ class YaMaddaData {
           englishReading: 'Wi',
         ),
         YaMaddaCardItem(
-          
+          id: 'r6_ha_ya',
+          arabic: 'هِي',
+          hindiReading: 'ही',
+          englishReading: 'Hi',
+        ),
+        YaMaddaCardItem(
+          id: 'r6_ya_ya',
+          arabic: 'يِي',
+          hindiReading: 'यी',
+          englishReading: 'Yi',
+        ),
+      ],
+    ),
+  ];
+}
