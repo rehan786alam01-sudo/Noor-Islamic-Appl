@@ -5,6 +5,7 @@ import 'games/memory_game_screen.dart';
 import 'models/lesson_item.dart';
 import 'registry/lesson_registry.dart';
 import 'screens/lesson_player_screen.dart';
+import 'theme/noor_colors.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -98,11 +99,35 @@ class _NoorMuslimAppState extends State<NoorMuslimApp> {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme scheme = ColorScheme.fromSeed(
+      seedColor: NoorColors.badgeTeal,
+      surface: NoorColors.paperCream,
+      onSurface: NoorColors.inkDark,
+      primary: NoorColors.badgeTeal,
+      secondary: NoorColors.accentGold,
+    );
+
     return MaterialApp(
       title: 'Noor Muslim',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0F5132)),
+        colorScheme: scheme,
+        scaffoldBackgroundColor: NoorColors.paperCream,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: NoorColors.headerMint,
+          foregroundColor: NoorColors.inkDark,
+          elevation: 0,
+        ),
+        cardTheme: CardThemeData(
+          color: NoorColors.softCardCream,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(
+              color: NoorColors.accentGold.withValues(alpha: 0.35),
+            ),
+          ),
+        ),
         useMaterial3: true,
       ),
       home: HomeScreen(
@@ -135,6 +160,7 @@ class HomeScreen extends StatelessWidget {
             onPressed: onToggleLanguage,
             icon: const Icon(Icons.translate),
             label: Text(useHindi ? 'EN' : 'हिन्दी'),
+            style: TextButton.styleFrom(foregroundColor: NoorColors.inkDark),
           ),
         ],
       ),
@@ -157,19 +183,27 @@ class HomeScreen extends StatelessWidget {
                 horizontal: 16,
                 vertical: 10,
               ),
-              leading: const CircleAvatar(
-                child: Icon(Icons.extension),
+              leading: CircleAvatar(
+                backgroundColor: NoorColors.accentGold,
+                foregroundColor: NoorColors.inkDark,
+                child: const Icon(Icons.extension),
               ),
               title: Text(
                 useHindi ? 'मेमोरी गेम' : 'Memory Game',
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: NoorColors.inkDark,
+                ),
               ),
               subtitle: Text(
                 useHindi
                     ? 'अरबी अक्षरों की याददाश्त गेम • अलग सेक्शन'
                     : 'Arabic letters matching game • Separate section',
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(
+                Icons.chevron_right,
+                color: NoorColors.badgeTeal,
+              ),
               onTap: () {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -208,18 +242,26 @@ class _CategoryCard extends StatelessWidget {
           vertical: 10,
         ),
         leading: CircleAvatar(
+          backgroundColor: NoorColors.badgeTeal,
+          foregroundColor: NoorColors.paperCream,
           child: Text('${index + 1}'),
         ),
         title: Text(
           useHindi ? category.titleHindi : category.titleEnglish,
-          style: const TextStyle(fontWeight: FontWeight.w600),
+          style: const TextStyle(
+            fontWeight: FontWeight.w600,
+            color: NoorColors.inkDark,
+          ),
         ),
         subtitle: Text(
           useHindi
               ? '${category.subtitleHindi} • $lessonCount लेसन'
               : '${category.subtitleEnglish} • $lessonCount lessons',
         ),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: const Icon(
+          Icons.chevron_right,
+          color: NoorColors.badgeTeal,
+        ),
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(
