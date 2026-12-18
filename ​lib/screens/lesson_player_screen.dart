@@ -14,7 +14,7 @@ class CategoryLessonsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lessons = LessonRegistry.getLessons(category.key);
+    final List<LessonItem> lessons = LessonRegistry.getLessons(category.key);
 
     return Scaffold(
       appBar: AppBar(
@@ -35,9 +35,12 @@ class CategoryLessonsScreen extends StatelessWidget {
           : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: lessons.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final item = lessons[index];
+              separatorBuilder: (BuildContext context, int index) =>
+                  const SizedBox(height: 10),
+              itemBuilder: (BuildContext context, int index) {
+                final LessonItem item = lessons[index];
+                final String? arabic = item.arabic;
+
                 return Card(
                   child: ListTile(
                     leading: CircleAvatar(
@@ -47,9 +50,9 @@ class CategoryLessonsScreen extends StatelessWidget {
                       useHindi ? item.titleHindi : item.titleEnglish,
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
-                    subtitle: item.arabic != null && item.arabic!.isNotEmpty
+                    subtitle: (arabic != null && arabic.isNotEmpty)
                         ? Text(
-                            item.arabic!,
+                            arabic,
                             textDirection: TextDirection.rtl,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -58,7 +61,7 @@ class CategoryLessonsScreen extends StatelessWidget {
                     trailing: const Icon(Icons.play_circle_outline),
                     onTap: () {
                       Navigator.of(context).push(
-                        MaterialPageRoute(
+                        MaterialPageRoute<void>(
                           builder: (_) => LessonPlayerScreen(
                             lessons: lessons,
                             initialIndex: index,
@@ -111,16 +114,19 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final item = _currentItem;
-    final readingText = widget.useHindi ? item.hindiReading : item.englishReading;
-    final translationText =
+    final LessonItem item = _currentItem;
+    final String? arabic = item.arabic;
+    final String? readingText =
+        widget.useHindi ? item.hindiReading : item.englishReading;
+    final String? translationText =
         widget.useHindi ? item.translationHindi : item.translationEnglish;
-    final ruleNoteText = widget.useHindi ? item.ruleNoteHindi : item.ruleNoteEnglish;
+    final String? ruleNoteText =
+        widget.useHindi ? item.ruleNoteHindi : item.ruleNoteEnglish;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.useHindi ? item.titleHindi : item.titleEnglish),
-        actions: [
+        actions: <Widget>[
           Center(
             child: Padding(
               padding: const EdgeInsets.only(right: 14),
@@ -136,8 +142,8 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (item.arabic != null && item.arabic!.isNotEmpty)
+          children: <Widget>[
+            if (arabic != null && arabic.isNotEmpty)
               Card(
                 elevation: 2,
                 child: Padding(
@@ -148,7 +154,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                   child: Directionality(
                     textDirection: TextDirection.rtl,
                     child: Text(
-                      item.arabic!,
+                      arabic,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             fontSize: 32,
@@ -159,14 +165,14 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                   ),
                 ),
               ),
-            if (readingText != null && readingText.isNotEmpty) ...[
+            if (readingText != null && readingText.isNotEmpty) ...<Widget>[
               const SizedBox(height: 14),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                    children: <Widget>[
                       Text(
                         widget.useHindi ? 'उच्चारण' : 'Pronunciation',
                         style: Theme.of(context).textTheme.labelLarge,
@@ -181,14 +187,14 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                 ),
               ),
             ],
-            if (translationText != null && translationText.isNotEmpty) ...[
+            if (translationText != null && translationText.isNotEmpty) ...<Widget>[
               const SizedBox(height: 14),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                    children: <Widget>[
                       Text(
                         widget.useHindi ? 'तर्जुमा / अर्थ' : 'Translation / Meaning',
                         style: Theme.of(context).textTheme.labelLarge,
@@ -203,7 +209,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                 ),
               ),
             ],
-            if (ruleNoteText != null && ruleNoteText.isNotEmpty) ...[
+            if (ruleNoteText != null && ruleNoteText.isNotEmpty) ...<Widget>[
               const SizedBox(height: 14),
               Card(
                 color: Theme.of(context).colorScheme.secondaryContainer,
@@ -211,7 +217,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                    children: <Widget>[
                       Text(
                         widget.useHindi ? 'क़ायदा / नियम' : 'Rule / Note',
                         style: Theme.of(context).textTheme.labelLarge,
@@ -234,9 +240,10 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
+            children: <Widget>[
               OutlinedButton.icon(
-                onPressed: _currentIndex > 0 ? () => _goTo(_currentIndex - 1) : null,
+                onPressed:
+                    _currentIndex > 0 ? () => _goTo(_currentIndex - 1) : null,
                 icon: const Icon(Icons.arrow_back),
                 label: Text(widget.useHindi ? 'पिछला' : 'Previous'),
               ),
