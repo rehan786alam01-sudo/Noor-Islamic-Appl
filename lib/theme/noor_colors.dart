@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 class NoorColors {
-  static const Color paperCream = Color(0xFFF7F4D8);
-  static const Color softCardCream = Color(0xFFFFF9DF);
-  static const Color headerMint = Color(0xFFD8EFEA);
+  NoorColors._();
+
+  static const Color paperCream = Color(0xFFFF7F4D8);
+  static const Color softCardCream = Color(0xFFFFFFF9DF);
+  static const Color headerMint = Color(0xFFDD8EFEA);
   static const Color badgeTeal = Color(0xFF1F7A6E);
   static const Color accentGold = Color(0xFFD4A017);
   static const Color inkDark = Color(0xFF1B2624);
@@ -22,6 +24,7 @@ class NoorColors {
   ];
 
   static Color colorForIndex(int index) {
-    return letterPalette[index % letterPalette.length];
+    if (letterPalette.isEmpty) return inkDark;
+    return letterPalette[index.abs() % letterPalette.length];
   }
 }
