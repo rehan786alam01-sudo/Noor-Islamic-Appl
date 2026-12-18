@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'data/data_registry.dart';
 import 'data/lesson_loader.dart';
+import 'games/memory_game_screen.dart';
 import 'models/lesson_item.dart';
 import 'registry/lesson_registry.dart';
 import 'screens/lesson_player_screen.dart';
@@ -45,7 +46,7 @@ void _bootstrapRegistry() {
   final List<LessonItem> kalimatLessons = <LessonItem>[];
   final List<LessonItem> namazLessons = <LessonItem>[];
 
-  for (final LessonRegistryEntry entry in LessonLoader.allEntries()) {
+  for (final LessonRegistryEntry entry in NoorDataRegistry.entries) {
     final LessonItem item = LessonItem(
       id: entry.id,
       title: entry.className,
@@ -129,45 +130,95 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView.separated(
+      body: ListView(
         padding: const EdgeInsets.all(16),
-        itemCount: categories.length,
-        separatorBuilder: (BuildContext context, int index) =>
+        children: <Widget>[
+          for (int i = 0; i < categories.length; i++) ...<Widget>[
+            _CategoryCard(
+              index: i,
+              category: categories[i],
+              useHindi: useHindi,
+            ),
             const SizedBox(height: 12),
-        itemBuilder: (BuildContext context, int index) {
-          final LessonCategoryInfo cat = categories[index];
-          final int lessonCount = LessonRegistry.getLessons(cat.key).length;
-
-          return Card(
-            elevation: 1,
+          ],
+          const SizedBox(height: 8),
+          Card(
+            elevation: 2,
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 10,
               ),
-              leading: CircleAvatar(
-                child: Text('${index + 1}'),
+              leading: const CircleAvatar(
+                child: Icon(Icons.extension),
               ),
               title: Text(
-                useHindi ? cat.titleHindi : cat.titleEnglish,
+                useHindi ? 'मेमोरी गेम' : 'Memory Game',
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               subtitle: Text(
                 useHindi
-                    ? '${cat.subtitleHindi} • $lessonCount लेसन'
-                    : '${cat.subtitleEnglish} • $lessonCount lessons',
+                    ? 'अरबी अक्षरों की याददाश्त गेम • अलग सेक्शन'
+                    : 'Arabic letters matching game • Separate section',
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => CategoryLessonsScreen(
-                      category: cat,
-                      useHindi: useHindi,
-                    ),
+                    builder: (_) => const MemoryGameScreen(),
                   ),
                 );
               },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CategoryCard extends StatelessWidget {
+  final int index;
+  final LessonCategoryInfo category;
+  final bool useHindi;
+
+  const _CategoryCard({
+    required this.index,
+    required this.category,
+    required this.useHindi,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final int lessonCount = LessonRegistry.getLessons(category.key).length;
+
+    return Card(
+      elevation: 1,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 10,
+        ),
+        leading: CircleAvatar(
+          child: Text('${index + 1}'),
+        ),
+        title: Text(
+          useHindi ? category.titleHindi : category.titleEnglish,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        subtitle: Text(
+          useHindi
+              ? '${category.subtitleHindi} • $lessonCount लेसन'
+              : '${category.subtitleEnglish} • $lessonCount lessons',
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => CategoryLessonsScreen(
+                category: category,
+                useHindi: useHindi,
+              ),
             ),
           );
         },
