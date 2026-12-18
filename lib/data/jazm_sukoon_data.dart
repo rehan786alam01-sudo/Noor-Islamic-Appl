@@ -40,7 +40,7 @@ class JazmSukoonData {
   static const String ruleSummaryEnglish =
       'A letter carrying Jazm (ْ) is pronounced together with the preceding vowel letter.';
 
-  // स्क्रीनशॉट (1797530361899.jpeg / पेज 77) के अनुसार दाएँ से बाएँ (RTL) क्रम में सभी 6 पंक्तियाँ (कुल 18 कार्ड्स)
+  // स्क्रीनशॉट (1797530361899.jpeg / पेज 77) के अनुसार दाएँ से बाएँ (RTL) क्रम में सभी पंक्तियाँ
   static const List<JazmSukoonRow> rows = <JazmSukoonRow>[
     // Row 1 (RTL: right to left)
     JazmSukoonRow(
@@ -110,3 +110,20 @@ class JazmSukoonData {
           vowelType: JazmVowelType.zabar,
         ),
         JazmSukoonCardItem(
+          id: 'r3_bij',
+          arabic: 'بِجْ',
+          hindiReading: 'बिज',
+          englishReading: 'Bij',
+          vowelType: JazmVowelType.zer,
+        ),
+        JazmSukoonCardItem(
+          id: 'r3_buj',
+          arabic: 'بُجْ',
+          hindiReading: 'बुज',
+          englishReading: 'Buj',
+          vowelType: JazmVowelType.pesh,
+        ),
+      ],
+    ),
+  ];
+}
