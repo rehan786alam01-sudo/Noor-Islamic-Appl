@@ -1,59 +1,39 @@
-name: Noor Muslim - Flutter Build
+name: Noor Muslim APK Build
 
 on:
   workflow_dispatch:
 
 jobs:
-  build-noor-muslim-android:
+  build-apk:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Noor Muslim repository
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
 
-      - name: Set up Flutter
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          channel: stable
           cache: true
 
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Generate Android scaffold if missing
-        run: |
-          if [ ! -f "android/app/build.gradle" ] && [ ! -f "android/app/build.gradle.kts" ]; then
-            flutter create --platforms=android --org com.noormuslim --project-name app .
-          fi
-
-      - name: Set applicationId to com.noormuslim.app
-        run: |
-          if [ -f "android/app/build.gradle.kts" ]; then
-            sed -i 's/applicationId = "[^"]*"/applicationId = "com.noormuslim.app"/g' android/app/build.gradle.kts
-            sed -i 's/namespace = "[^"]*"/namespace = "com.noormuslim.app"/g' android/app/build.gradle.kts
-          fi
-          if [ -f "android/app/build.gradle" ]; then
-            sed -i 's/applicationId "[^"]*"/applicationId "com.noormuslim.app"/g' android/app/build.gradle
-            sed -i 's/namespace "[^"]*"/namespace "com.noormuslim.app"/g' android/app/build.gradle
-          fi
-
-      - name: Remove broken default widget test
-        run: rm -rf test
-
-      - name: Analyze Noor Muslim code
+      - name: Analyze project
         run: flutter analyze
 
-      - name: Build Noor Muslim Android APK
-        run: flutter build apk --debug
+      - name: Build Release APK
+        run: flutter build apk --release
 
-      - name: Upload Debug APK for phone testing
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: noor-muslim-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: noor-muslim-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
