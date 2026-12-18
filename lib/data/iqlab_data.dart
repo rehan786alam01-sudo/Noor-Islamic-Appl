@@ -39,7 +39,8 @@ class IqlabBlockSection {
 
 class IqlabData {
   static const String lessonTitleHindi = 'एक़लाब';
-  static const String lessonTitleEnglish = 'Iqlab (Conversion to Mim with Ghunnah)';
+  static const String lessonTitleEnglish =
+      'Iqlab (Conversion to Mim with Ghunnah)';
   static const String pageNumberLabel = '106';
 
   static const String ruleSummaryHindi =
@@ -62,8 +63,10 @@ class IqlabData {
           hindiReading: 'मम बख़िला',
           englishReading: 'Mam Bakhila',
           sourceType: IqlabSourceType.noonSakin,
-          noteHindi: 'مَنْ के नून साकिन के बाद بَخِلَ का बा (بَ) आया है, यहाँ एक़लाब होगा।',
-          noteEnglish: 'Noon Sakin in Man is followed by Ba (بَ); apply Iqlab with ghunnah.',
+          noteHindi:
+              'مَنْ के नून साकिन के बाद بَخِلَ का बा (بَ) आया है, यहाँ एक़लाब होगा।',
+          noteEnglish:
+              'Noon Sakin in Man is followed by Ba (بَ); apply Iqlab with ghunnah.',
         ),
         IqlabExampleItem(
           id: 'b1_r1_lanasfalan_bin_nasiyah',
@@ -71,8 +74,10 @@ class IqlabData {
           hindiReading: 'लनस्फ़अम बिन नासियह',
           englishReading: 'Lanasfa\'am Bin-Nasiyah',
           sourceType: IqlabSourceType.tanween,
-          noteHindi: 'لَنَسْفَعًا के दो ज़बर (तनवीन) के बाद بِالنَّاصِيَةِ का बा (بِ) आया है।',
-          noteEnglish: 'Tanween on Lanasfa\'an is followed by Ba (بِ); apply Iqlab.',
+          noteHindi:
+              'لَنَسْفَعًا के दो ज़बर (तनवीन) के बाद بِالنَّاصِيَةِ का बा (بِ) आया है।',
+          noteEnglish:
+              'Tanween on Lanasfa\'an is followed by Ba (بِ); apply Iqlab.',
         ),
 
         // Row 2 (RTL: right to left)
@@ -91,7 +96,8 @@ class IqlabData {
           hindiReading: 'किरामिम् बररतिन',
           englishReading: 'Kiramin Bararatin',
           sourceType: IqlabSourceType.tanween,
-          noteHindi: 'كِرَامٍ के दो ज़ेर (तनवीन) के बाद بَرَرَةٍ का बा (بَ) आया है।',
+          noteHindi:
+              'كِرَامٍ के दो ज़ेर (तनवीन) के बाद بَرَرَةٍ का बा (بَ) आया है।',
           noteEnglish: 'Tanween on Kiramin is followed by Ba (بَ); apply Iqlab.',
         ),
 
@@ -111,8 +117,10 @@ class IqlabData {
           hindiReading: 'मुतह़्ह़रतिम् बिअयदी सफ़रतिन',
           englishReading: 'Mutahharatim Bi\'aydi Safaratin',
           sourceType: IqlabSourceType.tanween,
-          noteHindi: 'مُطَهَّرَةٍ के दो ज़ेर (तनवीन) के बाद بِاَيْدِي का बा (بِ) आया है।',
-          noteEnglish: 'Tanween on Mutahharatin is followed by Ba (بِ); apply Iqlab.',
+          noteHindi:
+              'مُطَهَّرَةٍ के दो ज़ेर (तनवीन) के बाद بِاَيْدِي का बा (بِ) आया है।',
+          noteEnglish:
+              'Tanween on Mutahharatin is followed by Ba (بِ); apply Iqlab.',
         ),
 
         // Row 4 (RTL: right to left)
@@ -131,7 +139,8 @@ class IqlabData {
           hindiReading: 'ख़बीरम् बिमा तअमलून',
           englishReading: 'Khabirum Bima Ta\'maluna',
           sourceType: IqlabSourceType.tanween,
-          noteHindi: 'خَبِيرٌ के दो पेश (तनवीन) के बाद بِمَا का बा (بِ) आया है।',
+          noteHindi:
+              'خَبِيرٌ के दो पेश (तनवीन) के बाद بِمَا का बा (بِ) आया है।',
           noteEnglish: 'Tanween on Khabirun is followed by Ba (بِ); apply Iqlab.',
         ),
       ],
@@ -149,7 +158,8 @@ class IqlabData {
           hindiReading: 'समीउम् बसीरुन्',
           englishReading: 'Sami\'um Basirun',
           sourceType: IqlabSourceType.tanween,
-          noteHindi: 'سَمِيعٌ के दो पेश (तनवीन) के बाद بَصِيرٌ का बा (بَ) आया है।',
+          noteHindi:
+              'سَمِيعٌ के दो पेश (तनवीन) के बाद بَصِيرٌ का बा (بَ) आया है।',
           noteEnglish: 'Tanween on Sami\'un is followed by Ba (بَ); apply Iqlab.',
         ),
         IqlabExampleItem(
@@ -158,8 +168,10 @@ class IqlabData {
           hindiReading: 'कल्ला लयुम्बज़न्ना',
           englishReading: 'Kalla Layumbadhanna',
           sourceType: IqlabSourceType.noonSakin,
-          noteHindi: 'لَيُنْبَذَنَّ के नून साकिन के बाद बा (بَ) आया है, यहाँ एक़लाब होगा।',
-          noteEnglish: 'Noon Sakin before Ba (بَ) in Layumbadhanna; apply Iqlab with ghunnah.',
+          noteHindi:
+              'لَيُنْبَذَنَّ के नून साकिन के बाद बा (بَ) आया है, यहाँ एक़लाब होगा।',
+          noteEnglish:
+              'Noon Sakin before Ba (بَ) in Layumbadhanna; apply Iqlab with ghunnah.',
         ),
 
         // Row 2 (RTL: right to left)
@@ -169,7 +181,8 @@ class IqlabData {
           hindiReading: 'अलीमुम् बिज़ातिस सुदूरी',
           englishReading: '\'Alimum Bidhatis-Suduri',
           sourceType: IqlabSourceType.tanween,
-          noteHindi: 'عَلِيمٌ के दो पेश (तनवीन) के बाद بِذَاتِ का बा (بِ) आया है।',
+          noteHindi:
+              'عَلِيمٌ के दो पेश (तनवीन) के बाद بِذَاتِ का बा (بِ) आया है।',
           noteEnglish: 'Tanween on \'Alimun is followed by Ba (بِ); apply Iqlab.',
         ),
         IqlabExampleItem(
@@ -198,5 +211,11 @@ class IqlabData {
           hindiReading: 'रसूलुम् बिमा ला तह़वा',
           englishReading: 'Rasulum Bima La Tahwa',
           sourceType: IqlabSourceType.tanween,
-          noteHindi: 'رَسُولٌ के दो पेश (तनवीन) के बाद بِمَا का बा (بِ) आया है।',
-          noteEnglish: 'Tanween on Rasulun is followed by Ba (بِ);
+          noteHindi:
+              'رَسُولٌ के दो पेश (तनवीन) के बाद بِمَا का बा (بِ) आया है।',
+          noteEnglish: 'Tanween on Rasulun is followed by Ba (بِ); apply Iqlab.',
+        ),
+      ],
+    ),
+  ];
+}
