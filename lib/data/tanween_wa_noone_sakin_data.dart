@@ -41,7 +41,7 @@ class TanweenWaNooneSakinData {
   static const String lessonTitleHindi = 'तनवीन वा नूने साकिन';
   static const String lessonTitleEnglish = 'Tanween and Noon Sakin';
 
-  // दाएँ से बाएँ (RTL) क्रम में सभी 5 पंक्तियाँ (कुल 24 कार्ड्स)
+  // दाएँ से बाएँ (RTL) क्रम में सभी 5 पंक्तियाँ
   static const List<TanweenPairRow> rows = <TanweenPairRow>[
     // Row 1 (RTL: right to left)
     TanweenPairRow(
@@ -260,4 +260,14 @@ class TanweenWaNooneSakinData {
           vowelKind: TanweenVowelKind.dammatan,
         ),
         TanweenPairCardItem(
-          id: 'r5_dal_damma
+          id: 'r5_dal_damma_noon_sakin',
+          arabic: 'دُنْ',
+          hindiReading: 'दुन्',
+          englishReading: 'Dun',
+          pairType: TanweenPairType.nooneSakin,
+          vowelKind: TanweenVowelKind.dammatan,
+        ),
+      ],
+    ),
+  ];
+}
