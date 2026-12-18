@@ -39,7 +39,7 @@ class ImtihanSukoonData {
   static const String practiceInstructionEnglish =
       'Similarly, practice joining all letters turn by turn with every other letter orally.';
 
-  // स्क्रीनशॉट (1797530460583.jpeg / पेज 78) के अनुसार दाएँ से बाएँ (RTL) क्रम में सभी 5 पंक्तियाँ (कुल 18 कार्ड्स)
+  // दाएँ से बाएँ (RTL) क्रम में पंक्तियाँ
   static const List<ImtihanRow> rows = <ImtihanRow>[
     // Row 1 (RTL: right to left)
     ImtihanRow(
@@ -195,4 +195,11 @@ class ImtihanSukoonData {
         ImtihanCardItem(
           id: 'r5_ihdina',
           arabic: 'اِهْدِنَا',
-          hindiReading: 'इहदिना
+          hindiReading: 'इहदिना',
+          englishReading: 'Ihdina',
+          kind: ImtihanCardKind.word,
+        ),
+      ],
+    ),
+  ];
+}
