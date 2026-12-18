@@ -39,7 +39,7 @@ class JazmSukoonPart2Data {
   static const String ruleSummaryEnglish =
       'Practice Quranic words and phrases by joining sukoon letters smoothly with the preceding letters.';
 
-  // स्क्रीनशॉट (1797530566604.jpeg / पेज 80) के अनुसार दाएँ से बाएँ (RTL) क्रम में सभी 7 पंक्तियाँ
+  // स्क्रीनशॉट (1797530566604.jpeg / पेज 80) के अनुसार दाएँ से बाएँ (RTL) क्रम में पंक्तियाँ
   static const List<JazmSukoonPart2Row> rows = <JazmSukoonPart2Row>[
     // Row 1 (RTL: right to left)
     JazmSukoonPart2Row(
@@ -171,4 +171,21 @@ class JazmSukoonPart2Data {
     JazmSukoonPart2Row(
       id: 'row_6',
       cards: <JazmSukoonPart2Item>[
-        
+        JazmSukoonPart2Item(
+          id: 'r6_wa_ma_adraaka',
+          arabic: 'وَمَا اَدْرٰىكَ',
+          hindiReading: 'वमा अदराका',
+          englishReading: 'Wa Ma Adraka',
+          kind: JazmPart2CardKind.phrase,
+        ),
+        JazmSukoonPart2Item(
+          id: 'r6_min_haythu',
+          arabic: 'مِنْ حَيْثُ',
+          hindiReading: 'मिन हैसु',
+          englishReading: 'Min Haythu',
+          kind: JazmPart2CardKind.phrase,
+        ),
+      ],
+    ),
+  ];
+}
