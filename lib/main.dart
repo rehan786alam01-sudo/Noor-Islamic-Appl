@@ -1,5 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'data/data_registry.dart';
+import 'data/lesson_loader.dart';
 import 'models/lesson_item.dart';
 import 'registry/lesson_registry.dart';
 import 'screens/lesson_player_screen.dart';
@@ -39,8 +41,33 @@ void _bootstrapRegistry() {
     ),
   ];
 
+  final List<LessonItem> qaidaLessons = <LessonItem>[];
+  final List<LessonItem> kalimatLessons = <LessonItem>[];
+  final List<LessonItem> namazLessons = <LessonItem>[];
+
+  for (final LessonRegistryEntry entry in LessonLoader.allEntries()) {
+    final LessonItem item = LessonItem(
+      id: entry.id,
+      title: entry.className,
+      filePath: entry.filePath,
+    );
+
+    if (entry.id.startsWith('namaz_')) {
+      namazLessons.add(item);
+    } else if (entry.id.startsWith('kalima_')) {
+      kalimatLessons.add(item);
+    } else {
+      qaidaLessons.add(item);
+    }
+  }
+
   for (final LessonCategoryInfo category in initialCategories) {
-    LessonRegistry.registerCategory(category, const <LessonItem>[]);
+    final List<LessonItem> lessons = switch (category.key) {
+      'namaz_surah' => namazLessons,
+      'kalimat_islam' => kalimatLessons,
+      _ => qaidaLessons,
+    };
+    LessonRegistry.registerCategory(category, lessons);
   }
 }
 
