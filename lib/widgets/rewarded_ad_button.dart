@@ -24,17 +24,32 @@ class _RewardedAdButtonState extends State<RewardedAdButton> {
     if (_loading) return;
     setState(() => _loading = true);
 
-    await widget.adService.initialize();
-    await widget.adService.loadRewarded();
-    final bool earned = await widget.adService.showRewardedAd();
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    bool earned = false;
+
+    try {
+      await widget.adService.initialize();
+      await widget.adService.loadRewarded();
+      earned = await widget.adService.showRewardedAd();
+    } catch (_) {
+      earned = false;
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
 
     if (!mounted) return;
-    setState(() => _loading = false);
 
+    messenger.clearSnackBars();
     if (earned) {
       widget.onRewardEarned?.call();
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         const SnackBar(content: Text('Reward अनलॉक हो गया!')),
+      );
+    } else {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Ad अभी तैयार नहीं है या पूरा नहीं देखा गया!')),
       );
     }
   }
