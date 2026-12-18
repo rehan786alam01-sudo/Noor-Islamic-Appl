@@ -8,6 +8,13 @@ class AdIdsConfig {
       'ca-app-pub-6984446578790528/3962003026';
   static const String rewardedAdUnitId =
       'ca-app-pub-6984446578790528/6013451293';
+
+  static const String testBannerAdUnitId =
+      'ca-app-pub-3940256099942544/6300978111';
+  static const String testInterstitialAdUnitId =
+      'ca-app-pub-3940256099942544/1033173712';
+  static const String testRewardedAdUnitId =
+      'ca-app-pub-3940256099942544/5224354917';
 }
 
 class AdService extends ChangeNotifier {
@@ -22,9 +29,18 @@ class AdService extends ChangeNotifier {
   bool get isRewardedLoaded => _isRewardedLoaded;
 
   String get appId => AdIdsConfig.appId;
-  String get bannerAdUnitId => AdIdsConfig.bannerAdUnitId;
-  String get interstitialAdUnitId => AdIdsConfig.interstitialAdUnitId;
-  String get rewardedAdUnitId => AdIdsConfig.rewardedAdUnitId;
+
+  String get bannerAdUnitId => kReleaseMode
+      ? AdIdsConfig.bannerAdUnitId
+      : AdIdsConfig.testBannerAdUnitId;
+
+  String get interstitialAdUnitId => kReleaseMode
+      ? AdIdsConfig.interstitialAdUnitId
+      : AdIdsConfig.testInterstitialAdUnitId;
+
+  String get rewardedAdUnitId => kReleaseMode
+      ? AdIdsConfig.rewardedAdUnitId
+      : AdIdsConfig.testRewardedAdUnitId;
 
   Future<void> initialize() async {
     if (_isInitialized) return;
