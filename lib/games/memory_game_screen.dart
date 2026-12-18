@@ -3,9 +3,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 enum MemoryDifficulty {
-  easy('आसान', 4, 2),     // 4 कार्ड = 2 जोड़े
-  medium('मध्यम', 6, 2),   // 6 कार्ड = 3 जोड़े
-  hard('कठिन', 14, 3);     // 14 कार्ड = 7 जोड़े
+  easy('आसान', 4, 2), // 4 कार्ड = 2 जोड़े
+  medium('मध्यम', 6, 2), // 6 कार्ड = 3 जोड़े
+  hard('कठिन', 14, 3); // 14 कार्ड = 7 जोड़े
 
   final String hindiLabel;
   final int cardCount;
@@ -16,34 +16,34 @@ enum MemoryDifficulty {
 
 class MemoryLetterPool {
   static const List> letters = >[
-    {'ar': 'ا', 'hi': 'अलिफ़'},
-    {'ar': 'ب', 'hi': 'बा'},
-    {'ar': 'ت', 'hi': 'ता'},
-    {'ar': 'ث', 'hi': 'सा'},
-    {'ar': 'ج', 'hi': 'जीम'},
-    {'ar': 'ح', 'hi': 'हा'},
-    {'ar': 'خ', 'hi': 'ख़ा'},
-    {'ar': 'د', 'hi': 'दाल'},
-    {'ar': 'ذ', 'hi': 'ज़ाल'},
-    {'ar': 'ر', 'hi': 'रा'},
-    {'ar': 'ز', 'hi': 'ज़ा'},
-    {'ar': 'س', 'hi': 'सीन'},
-    {'ar': 'ش', 'hi': 'शीन'},
-    {'ar': 'ص', 'hi': 'स्वाद'},
-    {'ar': 'ض', 'hi': 'ज़्वाद'},
-    {'ar': 'ط', 'hi': 'तोआ'},
-    {'ar': 'ظ', 'hi': 'ज़ोआ'},
-    {'ar': 'ع', 'hi': 'ऐन'},
-    {'ar': 'غ', 'hi': 'ग़ैन'},
-    {'ar': 'ف', 'hi': 'फ़ा'},
-    {'ar': 'ق', 'hi': 'क़ाफ़'},
-    {'ar': 'ك', 'hi': 'काफ़'},
-    {'ar': 'ل', 'hi': 'लाम'},
-    {'ar': 'م', 'hi': 'मीम'},
-    {'ar': 'ن', 'hi': 'नून'},
-    {'ar': 'و', 'hi': 'वाव'},
-    {'ar': 'ه', 'hi': 'हा'},
-    {'ar': 'ي', 'hi': 'या'},
+    <String, String>{'ar': 'ا', 'hi': 'अलिफ़'},
+    <String, String>{'ar': 'ب', 'hi': 'बा'},
+    <String, String>{'ar': 'ت', 'hi': 'ता'},
+    <String, String>{'ar': 'ث', 'hi': 'सा'},
+    <String, String>{'ar': 'ج', 'hi': 'जीम'},
+    <String, String>{'ar': 'ح', 'hi': 'हा'},
+    <String, String>{'ar': 'خ', 'hi': 'ख़ा'},
+    <String, String>{'ar': 'د', 'hi': 'दाल'},
+    <String, String>{'ar': 'ذ', 'hi': 'ज़ाल'},
+    <String, String>{'ar': 'ر', 'hi': 'रा'},
+    <String, String>{'ar': 'ز', 'hi': 'ज़ा'},
+    <String, String>{'ar': 'س', 'hi': 'सीन'},
+    <String, String>{'ar': 'ش', 'hi': 'शीन'},
+    <String, String>{'ar': 'ص', 'hi': 'स्वाद'},
+    <String, String>{'ar': 'ض', 'hi': 'ज़्वाद'},
+    <String, String>{'ar': 'ط', 'hi': 'तोआ'},
+    <String, String>{'ar': 'ظ', 'hi': 'ज़ोआ'},
+    <String, String>{'ar': 'ع', 'hi': 'ऐन'},
+    <String, String>{'ar': 'غ', 'hi': 'ग़ैन'},
+    <String, String>{'ar': 'ف', 'hi': 'फ़ा'},
+    <String, String>{'ar': 'ق', 'hi': 'क़ाफ़'},
+    <String, String>{'ar': 'ك', 'hi': 'काफ़'},
+    <String, String>{'ar': 'ل', 'hi': 'लाम'},
+    <String, String>{'ar': 'م', 'hi': 'मीम'},
+    <String, String>{'ar': 'ن', 'hi': 'नून'},
+    <String, String>{'ar': 'و', 'hi': 'वाव'},
+    <String, String>{'ar': 'ه', 'hi': 'हा'},
+    <String, String>{'ar': 'ي', 'hi': 'या'},
   ];
 }
 
