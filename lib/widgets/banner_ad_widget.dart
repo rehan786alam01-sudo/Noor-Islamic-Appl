@@ -25,29 +25,54 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
   }
 
   Future<void> _loadBanner() async {
-    await widget.adService.initialize();
-    final BannerAd ad = widget.adService.createBannerAd(
-      onLoaded: (Ad loadedAd) {
-        if (!mounted) return;
-        setState(() {
-          _bannerAd = loadedAd as BannerAd;
-          _isLoaded = true;
-        });
-      },
-      onFailed: (Ad failedAd, LoadAdError error) {
-        if (!mounted) return;
-        setState(() {
-          _bannerAd = null;
-          _isLoaded = false;
-        });
-      },
-    );
-    await ad.load();
+    try {
+      await widget.adService.initialize();
+      if (!mounted) return;
+
+      final BannerAd ad = widget.adService.createBannerAd(
+        onLoaded: (Ad loadedAd) {
+          if (!mounted) {
+            loadedAd.dispose();
+            return;
+          }
+          final BannerAd? previousAd = _bannerAd;
+          setState(() {
+            _bannerAd = loadedAd as BannerAd;
+            _isLoaded = true;
+          });
+          if (previousAd != null && previousAd != loadedAd) {
+            previousAd.dispose();
+          }
+        },
+        onFailed: (Ad failedAd, LoadAdError error) {
+          failedAd.dispose();
+          if (!mounted) return;
+          setState(() {
+            _bannerAd = null;
+            _isLoaded = false;
+          });
+        },
+      );
+
+      if (!mounted) {
+        ad.dispose();
+        return;
+      }
+
+      await ad.load();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _bannerAd = null;
+        _isLoaded = false;
+      });
+    }
   }
 
   @override
   void dispose() {
     _bannerAd?.dispose();
+    _bannerAd = null;
     super.dispose();
   }
 
