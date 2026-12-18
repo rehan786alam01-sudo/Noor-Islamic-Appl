@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 typedef MemoryLetterMap = Map<String, String>;
