@@ -34,7 +34,7 @@ class WawLeenData {
   static const String mustaliNoteEnglish =
       'Blue-colored letters are Hurufe Mustali; pronounce them with a full/heavy sound.';
 
-  // दाएँ से बाएँ (RTL) क्रम में सभी 6 पंक्तियाँ (कुल 28 हर्फ़)
+  // दाएँ से बाएँ (RTL) क्रम में पंक्तियाँ
   static const List<WawLeenRow> rows = <WawLeenRow>[
     // Row 1 (RTL: right to left)
     WawLeenRow(
@@ -162,4 +162,32 @@ class WawLeenData {
           isMustali: true,
         ),
         WawLeenCardItem(
-          id: 'r4_za_mustali
+          id: 'r4_za_mustali_waw_leen',
+          arabic: 'ظَوْ',
+          hindiReading: 'ज़ोउ',
+          englishReading: 'Zaw',
+          isMustali: true,
+        ),
+        WawLeenCardItem(
+          id: 'r4_ain_waw_leen',
+          arabic: 'عَوْ',
+          hindiReading: 'अउ',
+          englishReading: 'A\'w',
+        ),
+        WawLeenCardItem(
+          id: 'r4_ghain_waw_leen',
+          arabic: 'غَوْ',
+          hindiReading: 'ग़उ',
+          englishReading: 'Ghaw',
+          isMustali: true,
+        ),
+        WawLeenCardItem(
+          id: 'r4_fa_waw_leen',
+          arabic: 'فَوْ',
+          hindiReading: 'फ़उ',
+          englishReading: 'Faw',
+        ),
+      ],
+    ),
+  ];
+}
