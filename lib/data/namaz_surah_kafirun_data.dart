@@ -86,4 +86,24 @@ class NamazSurahKafirunData {
     SurahKafirunVerseItem(
       verseNumber: 5,
       id: 'kafirun_v5_wa_la_antum_abiduna_ma_abudu',
-      arabic: 'و
+      arabic: 'وَلَآ اَنْتُمْ عٰبِدُوْنَ مَآ اَعْبُدُ ۝',
+      hindiReading: 'वला अन्तुम आबिदून मा अअबुदु',
+      englishReading: 'Wa la antum \'abiduna ma a\'bud',
+      translationHindi:
+          'तर्जुमा: और न तुम उसकी इबादत करने वाले हो जिसकी मैं इबादत करता हूँ।',
+      translationEnglish:
+          'Translation: "Nor are you worshippers of what I worship."',
+    ),
+    SurahKafirunVerseItem(
+      verseNumber: 6,
+      id: 'kafirun_v6_lakum_dinukum_wa_liya_din',
+      arabic: 'لَكُمْ دِيْنُكُمْ وَلِيَ دِيْنِ ۝',
+      hindiReading: 'लकुम दीनुकुम वलिया दीन',
+      englishReading: 'Lakum dinukum wa liya din',
+      translationHindi:
+          'तर्जुमा: तुम्हारे लिए तुम्हारा दीन है और मेरे लिए मेरा दीन।',
+      translationEnglish:
+          'Translation: "For you is your religion, and for me is my religion."',
+    ),
+  ];
+}
