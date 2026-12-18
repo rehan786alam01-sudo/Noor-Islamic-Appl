@@ -138,3 +138,8 @@ class NamazDuaEQunootData {
       englishReading: 'Bil-kuffari mulhiq.',
       translationHindi:
           'तर्जुमा: काफ़िरों को पहुँचने वाला है।',
+      translationEnglish:
+          'Translation: Will reach the disbelievers.',
+    ),
+  ];
+}
