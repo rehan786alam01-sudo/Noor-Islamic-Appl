@@ -62,8 +62,8 @@ class _MemoryCardModel {
     required this.letterId,
     required this.arabic,
     required this.hindiName,
-    this.isRevealed = false,
-    this.isMatched = false,
+    required this.isRevealed,
+    required this.isMatched,
   });
 }
 
@@ -109,6 +109,8 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
           letterId: id,
           arabic: ar,
           hindiName: hi,
+          isRevealed: false,
+          isMatched: false,
         ),
       );
       deck.add(
@@ -117,6 +119,8 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
           letterId: id,
           arabic: ar,
           hindiName: hi,
+          isRevealed: false,
+          isMatched: false,
         ),
       );
     }
