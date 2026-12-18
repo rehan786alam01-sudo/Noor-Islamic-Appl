@@ -1,5 +1,22 @@
 import 'package:flutter/foundation.dart';
-import '../models/lesson_item.dart';
+
+class LessonItem {
+  final String id;
+  final String arabicText;
+  final String transliterationHindi;
+  final String transliterationEnglish;
+  final String translationHindi;
+  final String translationEnglish;
+
+  const LessonItem({
+    required this.id,
+    this.arabicText = '',
+    this.transliterationHindi = '',
+    this.transliterationEnglish = '',
+    this.translationHindi = '',
+    this.translationEnglish = '',
+  });
+}
 
 class QariOption {
   final String id;
@@ -16,7 +33,7 @@ class QariOption {
 }
 
 class AudioPlayerService extends ChangeNotifier {
-  static const List<QariOption> availableQaris = [
+  static const List<QariOption> availableQaris = <QariOption>[
     QariOption(
       id: 'qari_1',
       nameHindi: 'क़ारी 1 (मुख्य पाठ)',
@@ -32,7 +49,7 @@ class AudioPlayerService extends ChangeNotifier {
   ];
 
   String _selectedQariId = availableQaris.first.id;
-  bool _useTtsFallback = true; // फ़िलहाल ऑटोमेटिक टेक्स्ट पढ़ने वाला मोड चालू
+  bool _useTtsFallback = true;
   String? _activeTtsText;
   LessonItem? _currentItem;
   String? _activeAudioPath;
@@ -48,7 +65,7 @@ class AudioPlayerService extends ChangeNotifier {
 
   QariOption get selectedQari {
     return availableQaris.firstWhere(
-      (q) => q.id == _selectedQariId,
+      (QariOption q) => q.id == _selectedQariId,
       orElse: () => availableQaris.first,
     );
   }
@@ -61,19 +78,23 @@ class AudioPlayerService extends ChangeNotifier {
   int get completedRepeats => _completedRepeats;
 
   String resolveAudioPathForItem(LessonItem item) {
-    final safeId = item.id.trim().replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    final String safeId =
+        item.id.trim().replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
     return 'assets/audio/${selectedQari.folderName}/$safeId.mp3';
   }
 
   String extractTextForTts(LessonItem item, {bool preferHindi = true}) {
-    final primary = item.arabicText.trim();
+    final String primary = item.arabicText.trim();
     if (primary.isNotEmpty) return primary;
 
-    final transliteration =
-        preferHindi ? item.transliterationHindi.trim() : item.transliterationEnglish.trim();
+    final String transliteration = preferHindi
+        ? item.transliterationHindi.trim()
+        : item.transliterationEnglish.trim();
     if (transliteration.isNotEmpty) return transliteration;
 
-    return preferHindi ? item.translationHindi.trim() : item.translationEnglish.trim();
+    return preferHindi
+        ? item.translationHindi.trim()
+        : item.translationEnglish.trim();
   }
 
   void setUseTtsFallback(bool enabled) {
@@ -87,7 +108,7 @@ class AudioPlayerService extends ChangeNotifier {
   }
 
   Future<void> selectQari(String qariId, {bool replayCurrent = true}) async {
-    final exists = availableQaris.any((q) => q.id == qariId);
+    final bool exists = availableQaris.any((QariOption q) => q.id == qariId);
     if (!exists) return;
 
     _selectedQariId = qariId;
@@ -108,7 +129,8 @@ class AudioPlayerService extends ChangeNotifier {
   }) async {
     _currentItem = item;
     _activeAudioPath = resolveAudioPathForItem(item);
-    _activeTtsText = _useTtsFallback ? extractTextForTts(item, preferHindi: preferHindi) : null;
+    _activeTtsText =
+        _useTtsFallback ? extractTextForTts(item, preferHindi: preferHindi) : null;
     if (resetRepeatCounter) {
       _completedRepeats = 0;
     }
@@ -146,7 +168,7 @@ class AudioPlayerService extends ChangeNotifier {
   }
 
   Future<void> onTrackCompleted({bool preferHindi = true}) async {
-    final item = _currentItem;
+    final LessonItem? item = _currentItem;
     if (item == null) {
       _isPlaying = false;
       _activeTtsText = null;
@@ -158,8 +180,9 @@ class AudioPlayerService extends ChangeNotifier {
       _completedRepeats += 1;
       if (_completedRepeats < _repeatTargetCount) {
         _activeAudioPath = resolveAudioPathForItem(item);
-        _activeTtsText =
-            _useTtsFallback ? extractTextForTts(item, preferHindi: preferHindi) : null;
+        _activeTtsText = _useTtsFallback
+            ? extractTextForTts(item, preferHindi: preferHindi)
+            : null;
         _isPlaying = true;
         notifyListeners();
         return;
