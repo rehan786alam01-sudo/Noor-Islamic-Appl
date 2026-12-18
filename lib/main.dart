@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'ads/rewarded/rewarded_ad_button.dart';
 import 'data/data_registry.dart';
 import 'games/memory_game_screen.dart';
 import 'models/lesson_item.dart';
@@ -7,7 +8,7 @@ import 'registry/lesson_registry.dart';
 import 'screens/lesson_player_screen.dart';
 import 'services/ad_service.dart';
 import 'theme/noor_colors.dart';
-import 'widgets/rewarded_ad_button.dart';
+import 'widgets/banner_ad_widget.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -181,6 +182,12 @@ class HomeScreen extends StatelessWidget {
             style: TextButton.styleFrom(foregroundColor: NoorColors.inkDark),
           ),
         ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: BannerAdWidget(adService: adService),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
