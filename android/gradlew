@@ -1,0 +1,20 @@
+#!/usr/bin/env sh
+
+APP_BASE_NAME=${0##*/}
+APP_HOME=$(
+  cd -P "${0%/*}" && pwd -P
+) || exit
+
+GRADLE_OPTS="-Xmx2048M -XX:MaxMetaspaceSize=512M ${GRADLE_OPTS}"
+
+if command -v gradle >/dev/null 2>&1; then
+  exec gradle "$@"
+fi
+
+CLASSPATH="$APP_HOME/gradle/wrapper/gradle-wrapper.jar"
+if [ -f "$CLASSPATH" ]; then
+  exec java $GRADLE_OPTS -classpath "$CLASSPATH" org.gradle.wrapper.GradleWrapperMain "$@"
+fi
+
+echo "ERROR: gradle-wrapper.jar not found at $CLASSPATH" >&2
+exit 1
