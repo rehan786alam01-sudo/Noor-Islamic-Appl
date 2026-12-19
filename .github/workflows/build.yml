@@ -47,37 +47,28 @@ jobs:
           python3 - <<'PY'
           import glob, re
           files = glob.glob('/home/runner/.pub-cache/hosted/pub.dev/google_mobile_ads-*/android/build.gradle')
-          print('Found files:', files)
           for path in files:
               with open(path, 'r', encoding='utf-8') as f:
-                  src = f.read()
-              orig = src
-              src = re.sub(r'(\bconfigurations\s*\{[^}]*?)\ball\s*\{', r'\1configureEach {', src, flags=re.S)
-              src = re.sub(r'configurations\.all\b', 'configurations.configureEach', src)
-              src = re.sub(r'(\.all\s*\{)', '.configureEach {', src)
-              if src != orig:
+                  lines = f.read().splitlines()
+              out = []
+              changed = False
+              for idx, line in enumerate(lines, start=1):
+                  if re.search(r'\bconfigurations\.(all|configureEach)\b', line):
+                      out.append('// patched for Gradle 9: ' + line)
+                      changed = True
+                  elif re.search(r'^\s*(all|configureEach)\s*\{', line) and 50 <= idx <= 75:
+                      out.append('// patched for Gradle 9: ' + line)
+                      changed = True
+                  else:
+                      out.append(line)
+              if changed:
                   with open(path, 'w', encoding='utf-8') as f:
-                      f.write(src)
+                      f.write('\n'.join(out) + '\n')
                   print('Patched:', path)
-              else:
-                  print('Unchanged:', path)
-                  lines = src.splitlines()
-                  for i, l in enumerate(lines[40:75], start=41):
-                      print(f'{i}: {l}')
           PY
 
       - name: Build Release APK
-        run: |
-          mkdir -p ~/.gradle/init.d
-          cat <<'EOF' > ~/.gradle/init.d/fix-ads.gradle
-          gradle.beforeProject { project ->
-              if (project.name == 'google_mobile_ads') {
-                  project.buildscript.configurations.configureEach {}
-                  project.configurations.configureEach {}
-              }
-          }
-          EOF
-          flutter build apk --release
+        run: flutter build apk --release
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
