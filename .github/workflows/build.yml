@@ -17,6 +17,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -29,6 +32,14 @@ jobs:
       - name: Analyze project
         run: flutter analyze --no-fatal-infos
 
+      - name: Ensure Gradle Wrapper 9.3.1
+        run: |
+          cd android
+          chmod +x gradlew
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            gradle wrapper --gradle-version 9.3.1 --distribution-type bin
+          fi
+
       - name: Build Release APK
         run: flutter build apk --release
 
@@ -37,4 +48,3 @@ jobs:
         with:
           name: noor-muslim-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
-
