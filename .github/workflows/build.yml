@@ -17,9 +17,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -32,40 +29,11 @@ jobs:
       - name: Analyze project
         run: flutter analyze --no-fatal-infos
 
-      - name: Ensure Gradle Wrapper 9.3.1
+      - name: Verify Gradle Wrapper
         run: |
           cd android
           chmod +x gradlew
-          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
-            curl -fsSL https://services.gradle.org/distributions/gradle-9.3.1-bin.zip -o /tmp/gradle.zip
-            unzip -qo /tmp/gradle.zip -d /tmp/gradle-dist
-            cp /tmp/gradle-dist/gradle-9.3.1/lib/gradle-launcher-*.jar gradle/wrapper/gradle-wrapper.jar
-          fi
-
-      - name: Patch google_mobile_ads for Gradle 9
-        run: |
-          python3 - <<'PY'
-          import glob, re
-          files = glob.glob('/home/runner/.pub-cache/hosted/pub.dev/google_mobile_ads-*/android/build.gradle')
-          for path in files:
-              with open(path, 'r', encoding='utf-8') as f:
-                  lines = f.read().splitlines()
-              out = []
-              changed = False
-              for idx, line in enumerate(lines, start=1):
-                  if re.search(r'\bconfigurations\.(all|configureEach)\b', line):
-                      out.append('// patched for Gradle 9: ' + line)
-                      changed = True
-                  elif re.search(r'^\s*(all|configureEach)\s*\{', line) and 50 <= idx <= 75:
-                      out.append('// patched for Gradle 9: ' + line)
-                      changed = True
-                  else:
-                      out.append(line)
-              if changed:
-                  with open(path, 'w', encoding='utf-8') as f:
-                      f.write('\n'.join(out) + '\n')
-                  print('Patched:', path)
-          PY
+          ./gradlew --version
 
       - name: Build Release APK
         run: flutter build apk --release
@@ -75,3 +43,4 @@ jobs:
         with:
           name: noor-muslim-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+
