@@ -639,3 +639,101 @@ import 'namaz_surah_nas_data.dart' as namaz_surah_nas_data;
         () => namaz_surah_nas_data.NamazSurahNasData.verses,
       ),
     ),
+import 'pesh_data.dart' as pesh_data;
+import 'qamari_shamsi_data.dart' as qamari_shamsi_data;
+import 'ra_bareek_data.dart' as ra_bareek_data;
+import 'ra_pur_data.dart' as ra_pur_data;
+import 'rasmul_khat_part1_data.dart' as rasmul_khat_part1_data;
+import 'rasmul_khat_part2_data.dart' as rasmul_khat_part2_data;
+import 'rasmul_khat_part3_data.dart' as rasmul_khat_part3_data;
+import 'rasmul_khat_part4_data.dart' as rasmul_khat_part4_data;
+import 'takhti_18_tashdeed_maah_tashdeed_data.dart' as takhti_18_tashdeed_maah_tashdeed_data;
+import 'takhti_20_tashdeed_hurufe_madda_data.dart' as takhti_20_tashdeed_hurufe_madda_data;
+    LessonRegistryEntry(
+      id: 'pesh',
+      filePath: 'lib/data/pesh_data.dart',
+      className: 'PeshData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(() => pesh_data.PeshData.items),
+    ),
+    LessonRegistryEntry(
+      id: 'qamari_shamsi',
+      filePath: 'lib/data/qamari_shamsi_data.dart',
+      className: 'QamariShamsiData',
+      accessor: 'sections',
+      loadItems: () => _safeLoad(
+        () => qamari_shamsi_data.QamariShamsiData.sections,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'ra_bareek',
+      filePath: 'lib/data/ra_bareek_data.dart',
+      className: 'RaBareekData',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(() => ra_bareek_data.RaBareekData.rows),
+    ),
+    LessonRegistryEntry(
+      id: 'ra_pur',
+      filePath: 'lib/data/ra_pur_data.dart',
+      className: 'RaPurData',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(() => ra_pur_data.RaPurData.rows),
+    ),
+    LessonRegistryEntry(
+      id: 'rasmul_khat_part1',
+      filePath: 'lib/data/rasmul_khat_part1_data.dart',
+      className: 'RasmulKhatPart1Data',
+      accessor: 'blocks',
+      loadItems: () => _safeLoad(
+        () => rasmul_khat_part1_data.RasmulKhatPart1Data.blocks,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'rasmul_khat_part2',
+      filePath: 'lib/data/rasmul_khat_part2_data.dart',
+      className: 'RasmulKhatPart2Data',
+      accessor: 'blocks',
+      loadItems: () => _safeLoad(
+        () => rasmul_khat_part2_data.RasmulKhatPart2Data.blocks,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'rasmul_khat_part3',
+      filePath: 'lib/data/rasmul_khat_part3_data.dart',
+      className: 'RasmulKhatPart3Data',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(
+        () => rasmul_khat_part3_data.RasmulKhatPart3Data.rows,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'rasmul_khat_part4',
+      filePath: 'lib/data/rasmul_khat_part4_data.dart',
+      className: 'RasmulKhatPart4Data',
+      accessor: 'groups',
+      loadItems: () => _safeLoad(
+        () => rasmul_khat_part4_data.RasmulKhatPart4Data.groups,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'takhti_18_tashdeed_maah_tashdeed',
+      filePath: 'lib/data/takhti_18_tashdeed_maah_tashdeed_data.dart',
+      className: 'Takhti18TashdeedMaahTashdeedData',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(
+        () => takhti_18_tashdeed_maah_tashdeed_data
+            .Takhti18TashdeedMaahTashdeedData
+            .rows,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'takhti_20_tashdeed_hurufe_madda',
+      filePath: 'lib/data/takhti_20_tashdeed_hurufe_madda_data.dart',
+      className: 'Takhti20TashdeedHurufeMaddaData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(
+        () => takhti_20_tashdeed_hurufe_madda_data
+            .Takhti20TashdeedHurufeMaddaData
+            .items,
+      ),
+    ),
