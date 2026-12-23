@@ -373,3 +373,97 @@ import 'iqlab_data.dart' as iqlab_data;
       accessor: 'blocks',
       loadItems: () => _safeLoad(() => iqlab_data.IqlabData.blocks),
     ),
+import 'izhar_data.dart' as izhar_data;
+import 'izhare_safwi_data.dart' as izhare_safwi_data;
+import 'jazm_sukoon_data.dart' as jazm_sukoon_data;
+import 'jazm_sukoon_part2_data.dart' as jazm_sukoon_part2_data;
+import 'kalima_istighfar_data.dart' as kalima_istighfar_data;
+import 'kalima_radde_kufr_data.dart' as kalima_radde_kufr_data;
+import 'kalima_shahadat_data.dart' as kalima_shahadat_data;
+import 'kalima_tamjeed_data.dart' as kalima_tamjeed_data;
+import 'kalima_tawheed_data.dart' as kalima_tawheed_data;
+import 'kalima_tayyab_data.dart' as kalima_tayyab_data;
+    LessonRegistryEntry(
+      id: 'izhar',
+      filePath: 'lib/data/izhar_data.dart',
+      className: 'IzharData',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(() => izhar_data.IzharData.rows),
+    ),
+    LessonRegistryEntry(
+      id: 'izhare_safwi',
+      filePath: 'lib/data/izhare_safwi_data.dart',
+      className: 'IzhareSafwiData',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(() => izhare_safwi_data.IzhareSafwiData.rows),
+    ),
+    LessonRegistryEntry(
+      id: 'jazm_sukoon',
+      filePath: 'lib/data/jazm_sukoon_data.dart',
+      className: 'JazmSukoonData',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(() => jazm_sukoon_data.JazmSukoonData.rows),
+    ),
+    LessonRegistryEntry(
+      id: 'jazm_sukoon_part2',
+      filePath: 'lib/data/jazm_sukoon_part2_data.dart',
+      className: 'JazmSukoonPart2Data',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(
+        () => jazm_sukoon_part2_data.JazmSukoonPart2Data.rows,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'kalima_istighfar',
+      filePath: 'lib/data/kalima_istighfar_data.dart',
+      className: 'KalimaIstighfarData',
+      accessor: 'arabic',
+      loadItems: () => _safeLoad(
+        () => [kalima_istighfar_data.KalimaIstighfarData.arabic],
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'kalima_radde_kufr',
+      filePath: 'lib/data/kalima_radde_kufr_data.dart',
+      className: 'KalimaRaddeKufrData',
+      accessor: 'arabic',
+      loadItems: () => _safeLoad(
+        () => [kalima_radde_kufr_data.KalimaRaddeKufrData.arabic],
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'kalima_shahadat',
+      filePath: 'lib/data/kalima_shahadat_data.dart',
+      className: 'KalimaShahadatData',
+      accessor: 'kalimas',
+      loadItems: () => _safeLoad(
+        () => kalima_shahadat_data.KalimateIslamData.kalimas,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'kalima_tamjeed',
+      filePath: 'lib/data/kalima_tamjeed_data.dart',
+      className: 'KalimaTamjeedData',
+      accessor: 'arabic',
+      loadItems: () => _safeLoad(
+        () => [kalima_tamjeed_data.KalimaTamjeedData.arabic],
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'kalima_tawheed',
+      filePath: 'lib/data/kalima_tawheed_data.dart',
+      className: 'KalimaTawheedData',
+      accessor: 'arabic',
+      loadItems: () => _safeLoad(
+        () => [kalima_tawheed_data.KalimaTawheedData.arabic],
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'kalima_tayyab',
+      filePath: 'lib/data/kalima_tayyab_data.dart',
+      className: 'KalimaTayyabData',
+      accessor: 'kalimas',
+      loadItems: () => _safeLoad(
+        () => kalima_tayyab_data.KalimateIslamData.kalimas,
+      ),
+    ),
