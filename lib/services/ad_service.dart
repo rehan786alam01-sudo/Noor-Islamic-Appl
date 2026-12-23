@@ -1,22 +1,41 @@
+
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+// --------------------------------------------------
+// ADMOB CONFIGURATION
+// --------------------------------------------------
+
 class AdIdsConfig {
-  static const String appId = 'ca-app-pub-6984446578790528~3846307168';
+  static const String appId =
+      'ca-app-pub-6984446578790528~3846307168';
+
   static const String bannerAdUnitId =
       'ca-app-pub-6984446578790528/7506350574';
+
   static const String interstitialAdUnitId =
       'ca-app-pub-6984446578790528/3962003026';
+
   static const String rewardedAdUnitId =
       'ca-app-pub-6984446578790528/6013451293';
 
+  // Google official test ad IDs
+
   static const String testBannerAdUnitId =
       'ca-app-pub-3940256099942544/6300978111';
+
   static const String testInterstitialAdUnitId =
       'ca-app-pub-3940256099942544/1033173712';
+
   static const String testRewardedAdUnitId =
       'ca-app-pub-3940256099942544/5224354917';
 }
+
+// --------------------------------------------------
+// AD SERVICE
+// --------------------------------------------------
 
 class AdService extends ChangeNotifier {
   bool _isInitialized = false;
@@ -24,12 +43,25 @@ class AdService extends ChangeNotifier {
   bool _isInterstitialLoaded = false;
   bool _isRewardedLoaded = false;
 
+  bool _isInterstitialLoading = false;
+  bool _isRewardedLoading = false;
+  bool _isDisposed = false;
+
+  Future<void>? _initializationFuture;
+
   InterstitialAd? _interstitialAd;
   RewardedAd? _rewardedAd;
 
+  // --------------------------------------------------
+  // GETTERS
+  // --------------------------------------------------
+
   bool get isInitialized => _isInitialized;
+
   bool get isBannerLoaded => _isBannerLoaded;
+
   bool get isInterstitialLoaded => _isInterstitialLoaded;
+
   bool get isRewardedLoaded => _isRewardedLoaded;
 
   String get appId => AdIdsConfig.appId;
@@ -46,15 +78,56 @@ class AdService extends ChangeNotifier {
       ? AdIdsConfig.rewardedAdUnitId
       : AdIdsConfig.testRewardedAdUnitId;
 
-  Future<void> initialize() async {
-    if (_isInitialized) return;
-    await MobileAds.instance.initialize();
-    _isInitialized = true;
-    notifyListeners();
-
-    await loadInterstitial();
-    await loadRewarded();
+  void _notifySafely() {
+    if (!_isDisposed) {
+      notifyListeners();
+    }
   }
+
+  // --------------------------------------------------
+  // INITIALIZE ADMOB
+  // --------------------------------------------------
+
+  Future<void> initialize() {
+    if (_isDisposed || _isInitialized) {
+      return Future<void>.value();
+    }
+
+    return _initializationFuture ??= _initializeAds();
+  }
+
+  Future<void> _initializeAds() async {
+    try {
+      debugPrint('Noor Muslim: Initializing Google Mobile Ads...');
+
+      await MobileAds.instance.initialize();
+
+      if (_isDisposed) return;
+
+      _isInitialized = true;
+
+      debugPrint('Noor Muslim: Google Mobile Ads initialized.');
+
+      _notifySafely();
+
+      // Load ads in background.
+      // App startup will not wait for ad loading.
+
+      unawaited(loadInterstitial());
+      unawaited(loadRewarded());
+    } catch (error, stackTrace) {
+      debugPrint('Noor Muslim AdMob Initialization Error: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
+      _initializationFuture = null;
+
+      rethrow;
+    }
+  }
+
+  // --------------------------------------------------
+  // CREATE BANNER AD
+  // --------------------------------------------------
 
   BannerAd createBannerAd({
     required void Function(Ad ad) onLoaded,
@@ -64,129 +137,314 @@ class AdService extends ChangeNotifier {
       adUnitId: bannerAdUnitId,
       size: AdSize.banner,
       request: const AdRequest(),
+
       listener: BannerAdListener(
         onAdLoaded: (Ad ad) {
+          if (_isDisposed) return;
+
           _isBannerLoaded = true;
-          notifyListeners();
+
+          debugPrint('Noor Muslim: Banner Ad loaded.');
+
+          _notifySafely();
+
           onLoaded(ad);
         },
+
         onAdFailedToLoad: (Ad ad, LoadAdError error) {
+          if (_isDisposed) return;
+
           _isBannerLoaded = false;
-          notifyListeners();
+
+          debugPrint('Noor Muslim Banner Ad Error: $error');
+
+          _notifySafely();
+
           onFailed(ad, error);
         },
       ),
     );
   }
 
-  Future<void> loadInterstitial() async {
-    if (_interstitialAd != null) return;
+  // --------------------------------------------------
+  // LOAD INTERSTITIAL AD
+  // --------------------------------------------------
 
-    await InterstitialAd.load(
-      adUnitId: interstitialAdUnitId,
-      request: const AdRequest(),
-      adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (InterstitialAd ad) {
-          _interstitialAd = ad;
-          _isInterstitialLoaded = true;
-          notifyListeners();
-        },
-        onAdFailedToLoad: (LoadAdError error) {
-          _interstitialAd = null;
-          _isInterstitialLoaded = false;
-          notifyListeners();
-        },
-      ),
-    );
+  Future<void> loadInterstitial() async {
+    if (_isDisposed ||
+        !_isInitialized ||
+        _interstitialAd != null ||
+        _isInterstitialLoading) {
+      return;
+    }
+
+    _isInterstitialLoading = true;
+
+    try {
+      debugPrint('Noor Muslim: Loading Interstitial Ad...');
+
+      await InterstitialAd.load(
+        adUnitId: interstitialAdUnitId,
+        request: const AdRequest(),
+
+        adLoadCallback: InterstitialAdLoadCallback(
+          onAdLoaded: (InterstitialAd ad) {
+            _isInterstitialLoading = false;
+
+            if (_isDisposed) {
+              ad.dispose();
+              return;
+            }
+
+            _interstitialAd = ad;
+            _isInterstitialLoaded = true;
+
+            debugPrint('Noor Muslim: Interstitial Ad loaded.');
+
+            _notifySafely();
+          },
+
+          onAdFailedToLoad: (LoadAdError error) {
+            _isInterstitialLoading = false;
+            _interstitialAd = null;
+            _isInterstitialLoaded = false;
+
+            debugPrint('Interstitial Ad Error: $error');
+
+            _notifySafely();
+          },
+        ),
+      );
+    } catch (error, stackTrace) {
+      _isInterstitialLoading = false;
+
+      debugPrint('Interstitial Load Exception: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
+      _notifySafely();
+    }
   }
 
+  // --------------------------------------------------
+  // SHOW INTERSTITIAL AD
+  // --------------------------------------------------
+
   Future<void> showInterstitialIfReady() async {
+    if (_isDisposed || !_isInitialized) return;
+
     final InterstitialAd? ad = _interstitialAd;
+
     if (ad == null) {
       await loadInterstitial();
       return;
     }
 
-    ad.fullScreenContentCallback = FullScreenContentCallback(
+    _interstitialAd = null;
+    _isInterstitialLoaded = false;
+
+    ad.fullScreenContentCallback =
+        FullScreenContentCallback<InterstitialAd>(
       onAdDismissedFullScreenContent: (InterstitialAd ad) {
+        debugPrint('Interstitial Ad dismissed.');
+
         ad.dispose();
-        _interstitialAd = null;
-        _isInterstitialLoaded = false;
-        notifyListeners();
-        loadInterstitial();
+
+        _notifySafely();
+
+        unawaited(loadInterstitial());
       },
-      onAdFailedToShowFullScreenContent: (InterstitialAd ad, AdError error) {
+
+      onAdFailedToShowFullScreenContent:
+          (InterstitialAd ad, AdError error) {
+        debugPrint('Interstitial Show Error: $error');
+
         ad.dispose();
-        _interstitialAd = null;
-        _isInterstitialLoaded = false;
-        notifyListeners();
-        loadInterstitial();
+
+        _notifySafely();
+
+        unawaited(loadInterstitial());
       },
     );
 
-    await ad.show();
+    _notifySafely();
+
+    try {
+      await ad.show();
+    } catch (error, stackTrace) {
+      debugPrint('Interstitial Show Exception: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
+      ad.dispose();
+
+      unawaited(loadInterstitial());
+    }
   }
+
+  // --------------------------------------------------
+  // LOAD REWARDED AD
+  // --------------------------------------------------
 
   Future<void> loadRewarded() async {
-    if (_rewardedAd != null) return;
+    if (_isDisposed ||
+        !_isInitialized ||
+        _rewardedAd != null ||
+        _isRewardedLoading) {
+      return;
+    }
 
-    await RewardedAd.load(
-      adUnitId: rewardedAdUnitId,
-      request: const AdRequest(),
-      rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (RewardedAd ad) {
-          _rewardedAd = ad;
-          _isRewardedLoaded = true;
-          notifyListeners();
-        },
-        onAdFailedToLoad: (LoadAdError error) {
-          _rewardedAd = null;
-          _isRewardedLoaded = false;
-          notifyListeners();
-        },
-      ),
-    );
+    _isRewardedLoading = true;
+
+    try {
+      debugPrint('Noor Muslim: Loading Rewarded Ad...');
+
+      await RewardedAd.load(
+        adUnitId: rewardedAdUnitId,
+        request: const AdRequest(),
+
+        rewardedAdLoadCallback: RewardedAdLoadCallback(
+          onAdLoaded: (RewardedAd ad) {
+            _isRewardedLoading = false;
+
+            if (_isDisposed) {
+              ad.dispose();
+              return;
+            }
+
+            _rewardedAd = ad;
+            _isRewardedLoaded = true;
+
+            debugPrint('Noor Muslim: Rewarded Ad loaded.');
+
+            _notifySafely();
+          },
+
+          onAdFailedToLoad: (LoadAdError error) {
+            _isRewardedLoading = false;
+            _rewardedAd = null;
+            _isRewardedLoaded = false;
+
+            debugPrint('Rewarded Ad Error: $error');
+
+            _notifySafely();
+          },
+        ),
+      );
+    } catch (error, stackTrace) {
+      _isRewardedLoading = false;
+
+      debugPrint('Rewarded Load Exception: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
+      _notifySafely();
+    }
   }
 
+  // --------------------------------------------------
+  // SHOW REWARDED AD
+  // --------------------------------------------------
+
   Future<bool> showRewardedAd() async {
+    if (_isDisposed || !_isInitialized) {
+      return false;
+    }
+
     final RewardedAd? ad = _rewardedAd;
+
     if (ad == null) {
       await loadRewarded();
       return false;
     }
 
+    // Prevent the same ad from being shown twice.
+
+    _rewardedAd = null;
+    _isRewardedLoaded = false;
+
+    final Completer<bool> rewardCompleter = Completer<bool>();
+
     bool rewardEarned = false;
 
-    ad.fullScreenContentCallback = FullScreenContentCallback(
+    void finish(bool result) {
+      if (!rewardCompleter.isCompleted) {
+        rewardCompleter.complete(result);
+      }
+    }
+
+    ad.fullScreenContentCallback =
+        FullScreenContentCallback<RewardedAd>(
       onAdDismissedFullScreenContent: (RewardedAd ad) {
+        debugPrint('Rewarded Ad dismissed.');
+
         ad.dispose();
-        _rewardedAd = null;
-        _isRewardedLoaded = false;
-        notifyListeners();
-        loadRewarded();
+
+        finish(rewardEarned);
+
+        _notifySafely();
+
+        unawaited(loadRewarded());
       },
-      onAdFailedToShowFullScreenContent: (RewardedAd ad, AdError error) {
+
+      onAdFailedToShowFullScreenContent:
+          (RewardedAd ad, AdError error) {
+        debugPrint('Rewarded Show Error: $error');
+
         ad.dispose();
-        _rewardedAd = null;
-        _isRewardedLoaded = false;
-        notifyListeners();
-        loadRewarded();
+
+        finish(false);
+
+        _notifySafely();
+
+        unawaited(loadRewarded());
       },
     );
 
-    await ad.show(
-      onUserEarnedReward: (AdWithoutView ad, RewardItem reward) {
-        rewardEarned = true;
-      },
-    );
+    _notifySafely();
 
-    return rewardEarned;
+    try {
+      await ad.show(
+        onUserEarnedReward: (
+          AdWithoutView adWithoutView,
+          RewardItem reward,
+        ) {
+          rewardEarned = true;
+
+          debugPrint(
+            'Reward earned: ${reward.amount} ${reward.type}',
+          );
+        },
+      );
+    } catch (error, stackTrace) {
+      debugPrint('Rewarded Show Exception: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
+      ad.dispose();
+
+      finish(false);
+
+      unawaited(loadRewarded());
+    }
+
+    return rewardCompleter.future;
   }
+
+  // --------------------------------------------------
+  // DISPOSE
+  // --------------------------------------------------
 
   @override
   void dispose() {
+    _isDisposed = true;
+
     _interstitialAd?.dispose();
     _rewardedAd?.dispose();
+
+    _interstitialAd = null;
+    _rewardedAd = null;
+
+    _isBannerLoaded = false;
+    _isInterstitialLoaded = false;
+    _isRewardedLoaded = false;
+
     super.dispose();
   }
 }
