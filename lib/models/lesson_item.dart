@@ -1,4 +1,6 @@
 class LessonItem {
+  static const Object _unset = Object();
+
   final String id;
   final String category;
   final String titleHindi;
@@ -38,34 +40,62 @@ class LessonItem {
     String? category,
     String? titleHindi,
     String? titleEnglish,
-    String? arabic,
-    String? hindiReading,
-    String? englishReading,
-    String? translationHindi,
-    String? translationEnglish,
-    String? ruleNoteHindi,
-    String? ruleNoteEnglish,
-    String? pageNumberLabel,
-    String? audioAssetPath,
-    int? repeatCount,
-    Map<String, dynamic>? extra,
+    Object? arabic = _unset,
+    Object? hindiReading = _unset,
+    Object? englishReading = _unset,
+    Object? translationHindi = _unset,
+    Object? translationEnglish = _unset,
+    Object? ruleNoteHindi = _unset,
+    Object? ruleNoteEnglish = _unset,
+    Object? pageNumberLabel = _unset,
+    Object? audioAssetPath = _unset,
+    Object? repeatCount = _unset,
+    Object? extra = _unset,
   }) {
+    final Map<String, dynamic>? resolvedExtra;
+    if (identical(extra, _unset)) {
+      resolvedExtra =
+          this.extra == null ? null : Map<String, dynamic>.from(this.extra!);
+    } else {
+      resolvedExtra = extra == null
+          ? null
+          : Map<String, dynamic>.from(extra as Map<String, dynamic>);
+    }
+
     return LessonItem(
       id: id ?? this.id,
       category: category ?? this.category,
       titleHindi: titleHindi ?? this.titleHindi,
       titleEnglish: titleEnglish ?? this.titleEnglish,
-      arabic: arabic ?? this.arabic,
-      hindiReading: hindiReading ?? this.hindiReading,
-      englishReading: englishReading ?? this.englishReading,
-      translationHindi: translationHindi ?? this.translationHindi,
-      translationEnglish: translationEnglish ?? this.translationEnglish,
-      ruleNoteHindi: ruleNoteHindi ?? this.ruleNoteHindi,
-      ruleNoteEnglish: ruleNoteEnglish ?? this.ruleNoteEnglish,
-      pageNumberLabel: pageNumberLabel ?? this.pageNumberLabel,
-      audioAssetPath: audioAssetPath ?? this.audioAssetPath,
-      repeatCount: repeatCount ?? this.repeatCount,
-      extra: extra ?? this.extra,
+      arabic: identical(arabic, _unset) ? this.arabic : arabic as String?,
+      hindiReading: identical(hindiReading, _unset)
+          ? this.hindiReading
+          : hindiReading as String?,
+      englishReading: identical(englishReading, _unset)
+          ? this.englishReading
+          : englishReading as String?,
+      translationHindi: identical(translationHindi, _unset)
+          ? this.translationHindi
+          : translationHindi as String?,
+      translationEnglish: identical(translationEnglish, _unset)
+          ? this.translationEnglish
+          : translationEnglish as String?,
+      ruleNoteHindi: identical(ruleNoteHindi, _unset)
+          ? this.ruleNoteHindi
+          : ruleNoteHindi as String?,
+      ruleNoteEnglish: identical(ruleNoteEnglish, _unset)
+          ? this.ruleNoteEnglish
+          : ruleNoteEnglish as String?,
+      pageNumberLabel: identical(pageNumberLabel, _unset)
+          ? this.pageNumberLabel
+          : pageNumberLabel as String?,
+      audioAssetPath: identical(audioAssetPath, _unset)
+          ? this.audioAssetPath
+          : audioAssetPath as String?,
+      repeatCount: identical(repeatCount, _unset)
+          ? this.repeatCount
+          : repeatCount as int?,
+      extra: resolvedExtra,
     );
   }
 }
