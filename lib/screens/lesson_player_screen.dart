@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../data/lesson_loader.dart';
 import '../models/lesson_item.dart';
 import '../registry/lesson_registry.dart';
 
@@ -95,6 +96,23 @@ class LessonTileData {
   });
 }
 
+class _LessonLineEntry {
+  final String? arabic;
+  final String? primary;
+  final String? secondary;
+
+  const _LessonLineEntry({
+    this.arabic,
+    this.primary,
+    this.secondary,
+  });
+
+  bool get hasContent =>
+      (arabic != null && arabic!.trim().isNotEmpty) ||
+      (primary != null && primary!.trim().isNotEmpty) ||
+      (secondary != null && secondary!.trim().isNotEmpty);
+}
+
 class LessonPlayerScreen extends StatefulWidget {
   final List<LessonItem> lessons;
   final int initialIndex;
@@ -114,12 +132,15 @@ class LessonPlayerScreen extends StatefulWidget {
 class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   late final PageController _pageController;
   late int _currentIndex;
-  int? _activeTileIndex;
-  final Set<int> _revealedTiles = <int>{};
+  int? _activeIndex;
+  final Set<int> _revealedIndices = <int>{};
+  final Map<String, List<_LessonLineEntry>> _loadedCache =
+      <String, List<_LessonLineEntry>>{};
 
   bool _isPlaying = false;
   bool _isRepeat = false;
   bool _isHifzMode = false;
+  int _playbackToken = 0;
   Timer? _autoPlayTimer;
 
   static const List<LessonTileData> _takhtiTiles = <LessonTileData>[
@@ -155,60 +176,216 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     super.dispose();
   }
 
-  void _onTileTap(int tileIndex) {
-    if (tileIndex < 0 || tileIndex >= _takhtiTiles.length) return;
-    final LessonTileData tile = _takhtiTiles[tileIndex];
+  List<_LessonLineEntry> _getLinesForLesson(LessonItem item) {
+    final List<_LessonLineEntry>? cached = _loadedCache[item.id];
+    if (cached != null) return cached;
 
+    final dynamic rawData = LessonLoader.loadById(item.id);
+    final List<_LessonLineEntry> parsed = <_LessonLineEntry>[];
+    _collectEntries(rawData, parsed, depth: 0);
+
+    _loadedCache[item.id] = parsed;
+    return parsed;
+  }
+
+  void _collectEntries(
+    dynamic node,
+    List<_LessonLineEntry> out, {
+    required int depth,
+  }) {
+    if (node == null || depth > 5) return;
+
+    if (node is String) {
+      final String trimmed = node.trim();
+      if (trimmed.isNotEmpty) {
+        final bool isArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(trimmed);
+        out.add(
+          _LessonLineEntry(
+            arabic: isArabic ? trimmed : null,
+            primary: isArabic ? null : trimmed,
+          ),
+        );
+      }
+      return;
+    }
+
+    if (node is Map) {
+      final String? arabic = _pickString(node, const <String>[
+        'arabic',
+        'ar',
+        'textAr',
+        'uthmani',
+      ]);
+      final String? hindi = _pickString(node, const <String>[
+        'hindi',
+        'hi',
+        'labelHindi',
+        'titleHindi',
+      ]);
+      final String? english = _pickString(node, const <String>[
+        'english',
+        'en',
+        'labelEnglish',
+        'titleEnglish',
+        'transliteration',
+      ]);
+      final String? translation = _pickString(node, const <String>[
+        'translation',
+        'meaning',
+        'urdu',
+        'text',
+        'label',
+        'title',
+      ]);
+
+      final String? primary = widget.useHindi
+          ? (hindi ?? translation ?? english)
+          : (english ?? translation ?? hindi);
+      final String? secondary = widget.useHindi
+          ? (english != primary ? english : null)
+          : (hindi != primary ? hindi : null);
+
+      final _LessonLineEntry entry = _LessonLineEntry(
+        arabic: arabic,
+        primary: primary,
+        secondary: secondary,
+      );
+      if (entry.hasContent) {
+        out.add(entry);
+      }
+
+      for (final String key in const <String>[
+        'items',
+        'rows',
+        'lines',
+        'verses',
+        'sections',
+        'blocks',
+        'entries',
+        'lessons',
+      ]) {
+        if (node.containsKey(key)) {
+          _collectEntries(node[key], out, depth: depth + 1);
+        }
+      }
+      return;
+    }
+
+    if (node is Iterable) {
+      for (final dynamic child in node) {
+        _collectEntries(child, out, depth: depth + 1);
+      }
+      return;
+    }
+
+    // Custom data classes (e.g., models with getters)
+    try {
+      final dynamic dyn = node as dynamic;
+      for (final String getter in const <String>[
+        'items',
+        'rows',
+        'lines',
+        'verses',
+        'sections',
+        'blocks',
+      ]) {
+        try {
+          final dynamic val = _readGetter(dyn, getter);
+          if (val != null) {
+            _collectEntries(val, out, depth: depth + 1);
+          }
+        } catch (_) {}
+      }
+    } catch (_) {}
+  }
+
+  dynamic _readGetter(dynamic obj, String name) {
+    switch (name) {
+      case 'items':
+        return obj.items;
+      case 'rows':
+        return obj.rows;
+      case 'lines':
+        return obj.lines;
+      case 'verses':
+        return obj.verses;
+      case 'sections':
+        return obj.sections;
+      case 'blocks':
+        return obj.blocks;
+      default:
+        return null;
+    }
+  }
+
+  String? _pickString(Map<dynamic, dynamic> map, List<String> keys) {
+    for (final String key in keys) {
+      final dynamic value = map[key];
+      if (value is String && value.trim().isNotEmpty) {
+        return value.trim();
+      }
+    }
+    return null;
+  }
+
+  void _onEntryTap(int index, {String? previewText}) {
     setState(() {
-      _activeTileIndex = tileIndex;
+      _activeIndex = index;
       if (_isHifzMode) {
-        _revealedTiles.add(tileIndex);
+        _revealedIndices.add(index);
       }
     });
 
-    if (!mounted) return;
+    if (!mounted || previewText == null || previewText.isEmpty) return;
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     messenger.clearSnackBars();
     messenger.showSnackBar(
       SnackBar(
         duration: const Duration(milliseconds: 650),
-        content: Text(
-          widget.useHindi
-              ? '${tile.arabic}  —  ${tile.labelHindi}'
-              : '${tile.arabic}  —  ${tile.labelEnglish}',
-        ),
+        content: Text(previewText),
       ),
     );
   }
 
   void _startAutoPlay() {
     _stopAutoPlay();
-    if (widget.lessons.isEmpty || _takhtiTiles.isEmpty) return;
+    if (widget.lessons.isEmpty) return;
 
-    int step = _activeTileIndex ?? 0;
-    if (step < 0 || step >= _takhtiTiles.length) step = 0;
+    final int token = ++_playbackToken;
+    final LessonItem currentLesson = widget.lessons[_currentIndex];
+    final List<_LessonLineEntry> lines = _getLinesForLesson(currentLesson);
+    final int totalSteps = lines.isNotEmpty ? lines.length : _takhtiTiles.length;
+    if (totalSteps == 0) return;
+
+    int step = _activeIndex ?? 0;
+    if (step < 0 || step >= totalSteps) step = 0;
 
     setState(() {
       _isPlaying = true;
-      _activeTileIndex = step;
+      _activeIndex = step;
     });
 
-    _autoPlayTimer = Timer.periodic(const Duration(milliseconds: 1100), (_) {
-      if (!mounted) return;
+    _autoPlayTimer = Timer.periodic(const Duration(milliseconds: 1200), (_) {
+      if (!mounted || token != _playbackToken) return;
 
-      if (step + 1 < _takhtiTiles.length) {
+      final LessonItem activeLesson = widget.lessons[_currentIndex];
+      final List<_LessonLineEntry> activeLines = _getLinesForLesson(activeLesson);
+      final int count =
+          activeLines.isNotEmpty ? activeLines.length : _takhtiTiles.length;
+
+      if (step + 1 < count) {
         step++;
-        setState(() => _activeTileIndex = step);
+        setState(() => _activeIndex = step);
       } else if (_isRepeat) {
         step = 0;
         setState(() {
-          _activeTileIndex = step;
-          _revealedTiles.clear();
+          _activeIndex = step;
+          _revealedIndices.clear();
         });
       } else if (_currentIndex < widget.lessons.length - 1) {
         step = 0;
-        _goToPage(_currentIndex + 1, keepPlaying: true);
-        setState(() => _activeTileIndex = step);
+        _goToPage(_currentIndex + 1, keepPlaying: true, token: token);
+        setState(() => _activeIndex = step);
       } else {
         _stopAutoPlay();
       }
@@ -216,6 +393,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   }
 
   void _stopAutoPlay() {
+    _playbackToken++;
     _autoPlayTimer?.cancel();
     _autoPlayTimer = null;
     if (mounted && _isPlaying) {
@@ -226,21 +404,30 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   void _toggleHifzMode() {
     setState(() {
       _isHifzMode = !_isHifzMode;
-      _revealedTiles.clear();
+      _revealedIndices.clear();
     });
   }
 
-  void _goToPage(int newIndex, {bool keepPlaying = false}) {
+  void _goToPage(
+    int newIndex, {
+    bool keepPlaying = false,
+    int? token,
+  }) {
     if (newIndex < 0 || newIndex >= widget.lessons.length) return;
-    if (!keepPlaying) _stopAutoPlay();
+    if (!keepPlaying) {
+      _stopAutoPlay();
+    } else if (token != null && token != _playbackToken) {
+      return;
+    }
 
     setState(() {
       _currentIndex = newIndex;
-      _activeTileIndex = keepPlaying ? 0 : null;
-      _revealedTiles.clear();
+      _activeIndex = keepPlaying ? 0 : null;
+      _revealedIndices.clear();
     });
 
-    if (_pageController.hasClients && _pageController.page?.round() != newIndex) {
+    if (_pageController.hasClients &&
+        _pageController.page?.round() != newIndex) {
       _pageController.animateToPage(
         newIndex,
         duration: const Duration(milliseconds: 260),
@@ -256,8 +443,8 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
         title: Text(widget.useHindi ? 'इस्तेमाल का तरीका' : 'How to Use'),
         content: Text(
           widget.useHindi
-              ? '• पन्ने दाएँ-बाएँ घसकाकर पेज बदलें।\n• अक्षर छूने पर हाइलाइट व नाम दिखेगा।\n• हिफ़्ज़ बटन से अक्षर छुपाकर याद करें (छूने पर खुलेगा)।\n• Play से चेन में पढ़ना शुरू होगा, Stop से रुकेगा, Repeat से दोहराएगा।'
-              : '• Swipe left/right to change pages.\n• Tap a tile to highlight and preview.\n• Hifz mode hides letters until tapped.\n• Play starts chain playback, Stop pauses, Repeat loops.',
+              ? '• पन्ने दाएँ-बाएँ घसकाकर पेज बदलें।\n• किताब की लाइनें क्रम से ऊपर से नीचे दिखेंगी।\n• हिफ़्ज़ बटन से लाइन छुपाकर याद करें (छूने पर खुलेगी)।\n• Play से चेन में पढ़ना शुरू होगा, Stop से रुकेगा, Repeat से दोहराएगा।'
+              : '• Swipe left/right to change pages.\n• Book lines appear sequentially from top to bottom.\n• Hifz mode hides lines until tapped.\n• Play starts chain playback, Stop pauses, Repeat loops.',
         ),
         actions: <Widget>[
           TextButton(
@@ -310,11 +497,119 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
           _stopAutoPlay();
           setState(() {
             _currentIndex = page;
-            _activeTileIndex = null;
-            _revealedTiles.clear();
+            _activeIndex = null;
+            _revealedIndices.clear();
           });
         },
         itemBuilder: (BuildContext context, int pageIndex) {
+          final LessonItem lesson = widget.lessons[pageIndex];
+          final List<_LessonLineEntry> lines = _getLinesForLesson(lesson);
+
+          if (lines.isNotEmpty) {
+            return ListView.separated(
+              padding: const EdgeInsets.all(14),
+              itemCount: lines.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              itemBuilder: (BuildContext context, int index) {
+                final _LessonLineEntry line = lines[index];
+                final bool isSelected =
+                    pageIndex == _currentIndex && _activeIndex == index;
+                final bool hideLine = _isHifzMode &&
+                    !_revealedIndices.contains(index) &&
+                    !isSelected;
+
+                final String preview = <String>[
+                  if (line.arabic != null) line.arabic!,
+                  if (line.primary != null) line.primary!,
+                ].join(' — ');
+
+                return InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => _onEntryTap(index, previewText: preview),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? Colors.amber.withValues(alpha: 0.35)
+                          : Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: isSelected ? scheme.primary : Colors.black26,
+                        width: isSelected ? 2.5 : 1,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Text(
+                              '${index + 1}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: scheme.primary,
+                              ),
+                            ),
+                            if (hideLine)
+                              Text(
+                                widget.useHindi
+                                    ? 'हिफ़्ज़ (छूकर देखें)'
+                                    : 'Hifz (Tap to reveal)',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                          ],
+                        ),
+                        if (line.arabic != null) ...<Widget>[
+                          const SizedBox(height: 6),
+                          Text(
+                            hideLine ? '••••••' : line.arabic!,
+                            textDirection: TextDirection.rtl,
+                            textAlign: TextAlign.right,
+                            style: TextStyle(
+                              fontSize: hideLine ? 24 : 32,
+                              fontWeight: FontWeight.bold,
+                              color: hideLine ? Colors.grey : Colors.black87,
+                            ),
+                          ),
+                        ],
+                        if (line.primary != null) ...<Widget>[
+                          const SizedBox(height: 6),
+                          Text(
+                            hideLine ? '••••' : line.primary!,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: hideLine ? Colors.grey : Colors.black87,
+                            ),
+                          ),
+                        ],
+                        if (line.secondary != null && !hideLine) ...<Widget>[
+                          const SizedBox(height: 4),
+                          Text(
+                            line.secondary!,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Colors.black54,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          }
+
+          // Fallback when lesson data is not yet loaded/available
           return GridView.builder(
             padding: const EdgeInsets.all(12),
             itemCount: _takhtiTiles.length,
@@ -327,13 +622,19 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
             itemBuilder: (BuildContext context, int index) {
               final LessonTileData tile = _takhtiTiles[index];
               final bool isSelected =
-                  pageIndex == _currentIndex && _activeTileIndex == index;
-              final bool hideLetter =
-                  _isHifzMode && !_revealedTiles.contains(index) && !isSelected;
+                  pageIndex == _currentIndex && _activeIndex == index;
+              final bool hideLetter = _isHifzMode &&
+                  !_revealedIndices.contains(index) &&
+                  !isSelected;
 
               return InkWell(
                 borderRadius: BorderRadius.circular(14),
-                onTap: () => _onTileTap(index),
+                onTap: () => _onEntryTap(
+                  index,
+                  previewText: widget.useHindi
+                      ? '${tile.arabic}  —  ${tile.labelHindi}'
+                      : '${tile.arabic}  —  ${tile.labelEnglish}',
+                ),
                 child: Container(
                   decoration: BoxDecoration(
                     color: isSelected
