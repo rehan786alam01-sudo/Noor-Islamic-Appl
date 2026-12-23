@@ -1,4 +1,3 @@
-
 import 'abhyas_data.dart' as abhyas_data;
 import 'abhyas_khada_zabar_words_data.dart' as abhyas_khada_zabar_words_data;
 import 'abhyas_khada_zer_words_data.dart' as abhyas_khada_zer_words_data;
@@ -9,6 +8,91 @@ import 'abhyas_three_letter_words_data.dart' as abhyas_three_letter_words_data;
 import 'abhyas_ulta_pesh_words_data.dart' as abhyas_ulta_pesh_words_data;
 import 'abhyas_waw_leen_words_data.dart' as abhyas_waw_leen_words_data;
 import 'abhyas_waw_pesh_words_data.dart' as abhyas_waw_pesh_words_data;
+import 'abhyas_words_data.dart' as abhyas_words_data;
+import 'abhyas_ya_leen_words_data.dart' as abhyas_ya_leen_words_data;
+import 'abhyas_ya_zer_words_data.dart' as abhyas_ya_zer_words_data;
+import 'abhyas_zer_words_data.dart' as abhyas_zer_words_data;
+import 'adhan_wa_iqamat_part1_data.dart' as adhan_wa_iqamat_part1_data;
+import 'adhan_wa_iqamat_part2_data.dart' as adhan_wa_iqamat_part2_data;
+import 'alif_madda_data.dart' as alif_madda_data;
+import 'ayat_karne_ke_qayde_part1_data.dart' as ayat_karne_ke_qayde_part1_data;
+import 'ayat_karne_ke_qayde_part2_data.dart' as ayat_karne_ke_qayde_part2_data;
+import 'daily_duas_food_data.dart' as daily_duas_food_data;
+import 'daily_duas_home_masjid_data.dart' as daily_duas_home_masjid_data;
+import 'do_pesh_data.dart' as do_pesh_data;
+import 'do_zabar_data.dart' as do_zabar_data;
+import 'do_zer_data.dart' as do_zer_data;
+import 'half_letters_part2_data.dart' as half_letters_part2_data;
+import 'half_letters_part3_data.dart' as half_letters_part3_data;
+import 'half_letters_part4_data.dart' as half_letters_part4_data;
+import 'half_letters_part5_data.dart' as half_letters_part5_data;
+import 'half_letters_recognition_data.dart' as half_letters_recognition_data;
+import 'harkat_abhyas_data.dart' as harkat_abhyas_data;
+import 'idgham_lam_data.dart' as idgham_lam_data;
+import 'idgham_mim_nun_data.dart' as idgham_mim_nun_data;
+import 'idgham_ra_data.dart' as idgham_ra_data;
+import 'idgham_ya_waw_data.dart' as idgham_ya_waw_data;
+import 'ijraye_qawaid_sakta_part1_data.dart' as ijraye_qawaid_sakta_part1_data;
+import 'ijraye_qawaid_sakta_part2_data.dart' as ijraye_qawaid_sakta_part2_data;
+import 'ikhfa_data.dart' as ikhfa_data;
+import 'ikhfa_idgham_safwi_data.dart' as ikhfa_idgham_safwi_data;
+import 'imtihan_sukoon_data.dart' as imtihan_sukoon_data;
+import 'iqlab_data.dart' as iqlab_data;
+import 'izhar_data.dart' as izhar_data;
+import 'izhare_safwi_data.dart' as izhare_safwi_data;
+import 'jazm_sukoon_data.dart' as jazm_sukoon_data;
+import 'jazm_sukoon_part2_data.dart' as jazm_sukoon_part2_data;
+import 'kalima_istighfar_data.dart' as kalima_istighfar_data;
+import 'kalima_radde_kufr_data.dart' as kalima_radde_kufr_data;
+import 'kalima_shahadat_data.dart' as kalima_shahadat_data;
+import 'kalima_tamjeed_data.dart' as kalima_tamjeed_data;
+import 'kalima_tawheed_data.dart' as kalima_tawheed_data;
+import 'kalima_tayyab_data.dart' as kalima_tayyab_data;
+import 'khada_zabar_data.dart' as khada_zabar_data;
+import 'khada_zer_data.dart' as khada_zer_data;
+import 'lafze_allah_data.dart' as lafze_allah_data;
+import 'letters_data.dart' as letters_data;
+import 'madd_ka_bayan_data.dart' as madd_ka_bayan_data;
+import 'mashq_sukoon_jazm_data.dart' as mashq_sukoon_jazm_data;
+import 'matrayen_data.dart' as matrayen_data;
+import 'namaz_attahiyat_data.dart' as namaz_attahiyat_data;
+import 'namaz_ayatul_kursi_data.dart' as namaz_ayatul_kursi_data;
+import 'namaz_dua_e_qunoot_data.dart' as namaz_dua_e_qunoot_data;
+import 'namaz_dua_salam_data.dart' as namaz_dua_salam_data;
+import 'namaz_durood_sharif_data.dart' as namaz_durood_sharif_data;
+import 'namaz_ruku_sujud_data.dart' as namaz_ruku_sujud_data;
+import 'namaz_sana_tawwudh_data.dart' as namaz_sana_tawwudh_data;
+import 'namaz_surah_falaq_data.dart' as namaz_surah_falaq_data;
+import 'namaz_surah_fatiha_data.dart' as namaz_surah_fatiha_data;
+import 'namaz_surah_ikhlas_data.dart' as namaz_surah_ikhlas_data;
+import 'namaz_surah_kafirun_data.dart' as namaz_surah_kafirun_data;
+import 'namaz_surah_nas_data.dart' as namaz_surah_nas_data;
+import 'pesh_data.dart' as pesh_data;
+import 'qamari_shamsi_data.dart' as qamari_shamsi_data;
+import 'ra_bareek_data.dart' as ra_bareek_data;
+import 'ra_pur_data.dart' as ra_pur_data;
+import 'rasmul_khat_part1_data.dart' as rasmul_khat_part1_data;
+import 'rasmul_khat_part2_data.dart' as rasmul_khat_part2_data;
+import 'rasmul_khat_part3_data.dart' as rasmul_khat_part3_data;
+import 'rasmul_khat_part4_data.dart' as rasmul_khat_part4_data;
+import 'takhti_18_tashdeed_maah_tashdeed_data.dart' as takhti_18_tashdeed_maah_tashdeed_data;
+import 'takhti_20_tashdeed_hurufe_madda_data.dart' as takhti_20_tashdeed_hurufe_madda_data;
+import 'takhti_21_hurufe_muqattaat_data.dart' as takhti_21_hurufe_muqattaat_data;
+import 'takhti_26_ijraye_qawaid_part1_data.dart' as takhti_26_ijraye_qawaid_part1_data;
+import 'takhti_26_ijraye_qawaid_part2_data.dart' as takhti_26_ijraye_qawaid_part2_data;
+import 'takhti_6_mashq_data.dart' as takhti_6_mashq_data;
+import 'takhti_6_mashq_part2_data.dart' as takhti_6_mashq_part2_data;
+import 'takhti_6_mashq_part3_data.dart' as takhti_6_mashq_part3_data;
+import 'tanween_wa_noone_sakin_data.dart' as tanween_wa_noone_sakin_data;
+import 'tashdeed_part1_data.dart' as tashdeed_part1_data;
+import 'tashdeed_part2_data.dart' as tashdeed_part2_data;
+import 'ulta_pesh_data.dart' as ulta_pesh_data;
+import 'waw_leen_data.dart' as waw_leen_data;
+import 'waw_madda_data.dart' as waw_madda_data;
+import 'ya_leen_data.dart' as ya_leen_data;
+import 'ya_madda_data.dart' as ya_madda_data;
+import 'zabar_data.dart' as zabar_data;
+import 'zer_data.dart' as zer_data;
     LessonRegistryEntry(
       id: 'abhyas_data',
       filePath: 'lib/data/abhyas_data.dart',
@@ -97,16 +181,6 @@ import 'abhyas_waw_pesh_words_data.dart' as abhyas_waw_pesh_words_data;
         () => abhyas_waw_pesh_words_data.AbhyasWawPeshWordsData.items,
       ),
     ),
-import 'abhyas_words_data.dart' as abhyas_words_data;
-import 'abhyas_ya_leen_words_data.dart' as abhyas_ya_leen_words_data;
-import 'abhyas_ya_zer_words_data.dart' as abhyas_ya_zer_words_data;
-import 'abhyas_zer_words_data.dart' as abhyas_zer_words_data;
-import 'adhan_wa_iqamat_part1_data.dart' as adhan_wa_iqamat_part1_data;
-import 'adhan_wa_iqamat_part2_data.dart' as adhan_wa_iqamat_part2_data;
-import 'alif_madda_data.dart' as alif_madda_data;
-import 'ayat_karne_ke_qayde_part1_data.dart' as ayat_karne_ke_qayde_part1_data;
-import 'ayat_karne_ke_qayde_part2_data.dart' as ayat_karne_ke_qayde_part2_data;
-import 'daily_duas_food_data.dart' as daily_duas_food_data;
     LessonRegistryEntry(
       id: 'abhyas_words',
       filePath: 'lib/data/abhyas_words_data.dart',
@@ -193,16 +267,6 @@ import 'daily_duas_food_data.dart' as daily_duas_food_data;
         () => daily_duas_food_data.DailyDuasFoodData.duas,
       ),
     ),
-import 'daily_duas_home_masjid_data.dart' as daily_duas_home_masjid_data;
-import 'do_pesh_data.dart' as do_pesh_data;
-import 'do_zabar_data.dart' as do_zabar_data;
-import 'do_zer_data.dart' as do_zer_data;
-import 'half_letters_part2_data.dart' as half_letters_part2_data;
-import 'half_letters_part3_data.dart' as half_letters_part3_data;
-import 'half_letters_part4_data.dart' as half_letters_part4_data;
-import 'half_letters_part5_data.dart' as half_letters_part5_data;
-import 'half_letters_recognition_data.dart' as half_letters_recognition_data;
-import 'harkat_abhyas_data.dart' as harkat_abhyas_data;
     LessonRegistryEntry(
       id: 'daily_duas_home_masjid',
       filePath: 'lib/data/daily_duas_home_masjid_data.dart',
@@ -287,16 +351,6 @@ import 'harkat_abhyas_data.dart' as harkat_abhyas_data;
         () => harkat_abhyas_data.HarkatAbhyasData.items,
       ),
     ),
-import 'idgham_lam_data.dart' as idgham_lam_data;
-import 'idgham_mim_nun_data.dart' as idgham_mim_nun_data;
-import 'idgham_ra_data.dart' as idgham_ra_data;
-import 'idgham_ya_waw_data.dart' as idgham_ya_waw_data;
-import 'ijraye_qawaid_sakta_part1_data.dart' as ijraye_qawaid_sakta_part1_data;
-import 'ijraye_qawaid_sakta_part2_data.dart' as ijraye_qawaid_sakta_part2_data;
-import 'ikhfa_data.dart' as ikhfa_data;
-import 'ikhfa_idgham_safwi_data.dart' as ikhfa_idgham_safwi_data;
-import 'imtihan_sukoon_data.dart' as imtihan_sukoon_data;
-import 'iqlab_data.dart' as iqlab_data;
     LessonRegistryEntry(
       id: 'idgham_lam',
       filePath: 'lib/data/idgham_lam_data.dart',
@@ -309,7 +363,9 @@ import 'iqlab_data.dart' as iqlab_data;
       filePath: 'lib/data/idgham_mim_nun_data.dart',
       className: 'IdghamMimNunData',
       accessor: 'sections',
-      loadItems: () => _safeLoad(() => idgham_mim_nun_data.IdghamMimNunData.sections),
+      loadItems: () => _safeLoad(
+        () => idgham_mim_nun_data.IdghamMimNunData.sections,
+      ),
     ),
     LessonRegistryEntry(
       id: 'idgham_ra',
@@ -323,7 +379,9 @@ import 'iqlab_data.dart' as iqlab_data;
       filePath: 'lib/data/idgham_ya_waw_data.dart',
       className: 'IdghamYaWawData',
       accessor: 'sections',
-      loadItems: () => _safeLoad(() => idgham_ya_waw_data.IdghamYaWawData.sections),
+      loadItems: () => _safeLoad(
+        () => idgham_ya_waw_data.IdghamYaWawData.sections,
+      ),
     ),
     LessonRegistryEntry(
       id: 'ijraye_qawaid_sakta_part1',
@@ -364,7 +422,9 @@ import 'iqlab_data.dart' as iqlab_data;
       filePath: 'lib/data/imtihan_sukoon_data.dart',
       className: 'ImtihanSukoonData',
       accessor: 'rows',
-      loadItems: () => _safeLoad(() => imtihan_sukoon_data.ImtihanSukoonData.rows),
+      loadItems: () => _safeLoad(
+        () => imtihan_sukoon_data.ImtihanSukoonData.rows,
+      ),
     ),
     LessonRegistryEntry(
       id: 'iqlab',
@@ -373,16 +433,6 @@ import 'iqlab_data.dart' as iqlab_data;
       accessor: 'blocks',
       loadItems: () => _safeLoad(() => iqlab_data.IqlabData.blocks),
     ),
-import 'izhar_data.dart' as izhar_data;
-import 'izhare_safwi_data.dart' as izhare_safwi_data;
-import 'jazm_sukoon_data.dart' as jazm_sukoon_data;
-import 'jazm_sukoon_part2_data.dart' as jazm_sukoon_part2_data;
-import 'kalima_istighfar_data.dart' as kalima_istighfar_data;
-import 'kalima_radde_kufr_data.dart' as kalima_radde_kufr_data;
-import 'kalima_shahadat_data.dart' as kalima_shahadat_data;
-import 'kalima_tamjeed_data.dart' as kalima_tamjeed_data;
-import 'kalima_tawheed_data.dart' as kalima_tawheed_data;
-import 'kalima_tayyab_data.dart' as kalima_tayyab_data;
     LessonRegistryEntry(
       id: 'izhar',
       filePath: 'lib/data/izhar_data.dart',
@@ -467,15 +517,6 @@ import 'kalima_tayyab_data.dart' as kalima_tayyab_data;
         () => kalima_tayyab_data.KalimateIslamData.kalimas,
       ),
     ),
-import 'khada_zabar_data.dart' as khada_zabar_data;
-import 'khada_zer_data.dart' as khada_zer_data;
-import 'lafze_allah_data.dart' as lafze_allah_data;
-import 'letters_data.dart' as letters_data;
-import 'madd_ka_bayan_data.dart' as madd_ka_bayan_data;
-import 'mashq_sukoon_jazm_data.dart' as mashq_sukoon_jazm_data;
-import 'matrayen_data.dart' as matrayen_data;
-import 'namaz_attahiyat_data.dart' as namaz_attahiyat_data;
-import 'namaz_ayatul_kursi_data.dart' as namaz_ayatul_kursi_data;
     LessonRegistryEntry(
       id: 'khada_zabar',
       filePath: 'lib/data/khada_zabar_data.dart',
@@ -495,7 +536,9 @@ import 'namaz_ayatul_kursi_data.dart' as namaz_ayatul_kursi_data;
       filePath: 'lib/data/lafze_allah_data.dart',
       className: 'LafzeAllahData',
       accessor: 'sections',
-      loadItems: () => _safeLoad(() => lafze_allah_data.LafzeAllahData.sections),
+      loadItems: () => _safeLoad(
+        () => lafze_allah_data.LafzeAllahData.sections,
+      ),
     ),
     LessonRegistryEntry(
       id: 'letters',
@@ -509,14 +552,18 @@ import 'namaz_ayatul_kursi_data.dart' as namaz_ayatul_kursi_data;
       filePath: 'lib/data/madd_ka_bayan_data.dart',
       className: 'MaddKaBayanData',
       accessor: 'sections',
-      loadItems: () => _safeLoad(() => madd_ka_bayan_data.MaddKaBayanData.sections),
+      loadItems: () => _safeLoad(
+        () => madd_ka_bayan_data.MaddKaBayanData.sections,
+      ),
     ),
     LessonRegistryEntry(
       id: 'mashq_sukoon_jazm',
       filePath: 'lib/data/mashq_sukoon_jazm_data.dart',
       className: 'MashqSukoonJazmData',
       accessor: 'rows',
-      loadItems: () => _safeLoad(() => mashq_sukoon_jazm_data.MashqSukoonJazmData.rows),
+      loadItems: () => _safeLoad(
+        () => mashq_sukoon_jazm_data.MashqSukoonJazmData.rows,
+      ),
     ),
     LessonRegistryEntry(
       id: 'matrayen',
@@ -530,25 +577,19 @@ import 'namaz_ayatul_kursi_data.dart' as namaz_ayatul_kursi_data;
       filePath: 'lib/data/namaz_attahiyat_data.dart',
       className: 'NamazAttahiyatData',
       accessor: 'segments',
-      loadItems: () => _safeLoad(() => namaz_attahiyat_data.NamazAttahiyatData.segments),
+      loadItems: () => _safeLoad(
+        () => namaz_attahiyat_data.NamazAttahiyatData.segments,
+      ),
     ),
     LessonRegistryEntry(
       id: 'namaz_ayatul_kursi',
       filePath: 'lib/data/namaz_ayatul_kursi_data.dart',
       className: 'NamazAyatulKursiData',
       accessor: 'lines',
-      loadItems: () => _safeLoad(() => namaz_ayatul_kursi_data.NamazAyatulKursiData.lines),
+      loadItems: () => _safeLoad(
+        () => namaz_ayatul_kursi_data.NamazAyatulKursiData.lines,
+      ),
     ),
-import 'namaz_dua_e_qunoot_data.dart' as namaz_dua_e_qunoot_data;
-import 'namaz_dua_salam_data.dart' as namaz_dua_salam_data;
-import 'namaz_durood_sharif_data.dart' as namaz_durood_sharif_data;
-import 'namaz_ruku_sujud_data.dart' as namaz_ruku_sujud_data;
-import 'namaz_sana_tawwudh_data.dart' as namaz_sana_tawwudh_data;
-import 'namaz_surah_falaq_data.dart' as namaz_surah_falaq_data;
-import 'namaz_surah_fatiha_data.dart' as namaz_surah_fatiha_data;
-import 'namaz_surah_ikhlas_data.dart' as namaz_surah_ikhlas_data;
-import 'namaz_surah_kafirun_data.dart' as namaz_surah_kafirun_data;
-import 'namaz_surah_nas_data.dart' as namaz_surah_nas_data;
     LessonRegistryEntry(
       id: 'namaz_dua_e_qunoot',
       filePath: 'lib/data/namaz_dua_e_qunoot_data.dart',
@@ -639,16 +680,6 @@ import 'namaz_surah_nas_data.dart' as namaz_surah_nas_data;
         () => namaz_surah_nas_data.NamazSurahNasData.verses,
       ),
     ),
-import 'pesh_data.dart' as pesh_data;
-import 'qamari_shamsi_data.dart' as qamari_shamsi_data;
-import 'ra_bareek_data.dart' as ra_bareek_data;
-import 'ra_pur_data.dart' as ra_pur_data;
-import 'rasmul_khat_part1_data.dart' as rasmul_khat_part1_data;
-import 'rasmul_khat_part2_data.dart' as rasmul_khat_part2_data;
-import 'rasmul_khat_part3_data.dart' as rasmul_khat_part3_data;
-import 'rasmul_khat_part4_data.dart' as rasmul_khat_part4_data;
-import 'takhti_18_tashdeed_maah_tashdeed_data.dart' as takhti_18_tashdeed_maah_tashdeed_data;
-import 'takhti_20_tashdeed_hurufe_madda_data.dart' as takhti_20_tashdeed_hurufe_madda_data;
     LessonRegistryEntry(
       id: 'pesh',
       filePath: 'lib/data/pesh_data.dart',
@@ -737,16 +768,6 @@ import 'takhti_20_tashdeed_hurufe_madda_data.dart' as takhti_20_tashdeed_hurufe_
             .items,
       ),
     ),
-import 'takhti_21_hurufe_muqattaat_data.dart' as takhti_21_hurufe_muqattaat_data;
-import 'takhti_26_ijraye_qawaid_part1_data.dart' as takhti_26_ijraye_qawaid_part1_data;
-import 'takhti_26_ijraye_qawaid_part2_data.dart' as takhti_26_ijraye_qawaid_part2_data;
-import 'takhti_6_mashq_data.dart' as takhti_6_mashq_data;
-import 'takhti_6_mashq_part2_data.dart' as takhti_6_mashq_part2_data;
-import 'takhti_6_mashq_part3_data.dart' as takhti_6_mashq_part3_data;
-import 'tanween_wa_noone_sakin_data.dart' as tanween_wa_noone_sakin_data;
-import 'tashdeed_part1_data.dart' as tashdeed_part1_data;
-import 'tashdeed_part2_data.dart' as tashdeed_part2_data;
-import 'ulta_pesh_data.dart' as ulta_pesh_data;
     LessonRegistryEntry(
       id: 'takhti_21_hurufe_muqattaat',
       filePath: 'lib/data/takhti_21_hurufe_muqattaat_data.dart',
@@ -843,12 +864,6 @@ import 'ulta_pesh_data.dart' as ulta_pesh_data;
         () => ulta_pesh_data.UltaPeshData.items,
       ),
     ),
-import 'waw_leen_data.dart' as waw_leen_data;
-import 'waw_madda_data.dart' as waw_madda_data;
-import 'ya_leen_data.dart' as ya_leen_data;
-import 'ya_madda_data.dart' as ya_madda_data;
-import 'zabar_data.dart' as zabar_data;
-import 'zer_data.dart' as zer_data;
     LessonRegistryEntry(
       id: 'waw_leen',
       filePath: 'lib/data/waw_leen_data.dart',
