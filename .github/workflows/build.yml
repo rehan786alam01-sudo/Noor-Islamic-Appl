@@ -30,8 +30,8 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
       - name: Verify Gradle Wrapper
+        working-directory: android
         run: |
-          cd android
           chmod +x gradlew
           ./gradlew --version
 
@@ -43,4 +43,4 @@ jobs:
         with:
           name: noor-muslim-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
-
+          if-no-files-found: error
