@@ -35,25 +35,24 @@ class LessonLoader {
     return null;
   }
 
-  static List<dynamic>? loadById(String id) {
-    final entry = findById(id);
+  static List<dynamic>? _loadFromEntry(LessonRegistryEntry? entry) {
     if (entry == null) return null;
 
+    final loader = entry.loadItems;
+    if (loader == null) return const <dynamic>[];
+
     try {
-      return entry.loadItems();
+      return loader();
     } catch (_) {
       return null;
     }
   }
 
-  static List<dynamic>? loadByFilePath(String filePath) {
-    final entry = findByFilePath(filePath);
-    if (entry == null) return null;
+  static List<dynamic>? loadById(String id) {
+    return _loadFromEntry(findById(id));
+  }
 
-    try {
-      return entry.loadItems();
-    } catch (_) {
-      return null;
-    }
+  static List<dynamic>? loadByFilePath(String filePath) {
+    return _loadFromEntry(findByFilePath(filePath));
   }
 }
