@@ -8,6 +8,7 @@ import 'games/memory_game_screen.dart';
 import 'models/lesson_item.dart';
 import 'registry/lesson_registry.dart';
 import 'screens/lesson_player_screen.dart';
+// ज़रूरत हो तो यहाँ CategoryLessonsScreen वाली फ़ाइल का import रखें
 import 'services/ad_service.dart';
 import 'theme/noor_colors.dart';
 import 'widgets/banner_ad_widget.dart';
@@ -29,10 +30,6 @@ void _initializeApp() {
     debugPrintStack(stackTrace: stackTrace);
   }
 }
-
-// --------------------------------------------------
-// LESSON REGISTRY INITIALIZATION
-// --------------------------------------------------
 
 void _bootstrapRegistry() {
   if (LessonRegistry.categories.isNotEmpty) {
@@ -82,13 +79,16 @@ void _bootstrapRegistry() {
       categoryKey = 'qaida_qawaid';
     }
 
+    final String readableTitle = _formatLessonTitle(entry.id);
+
     final LessonItem item = LessonItem(
       id: entry.id,
       category: categoryKey,
-      titleHindi: entry.className,
-      titleEnglish: entry.className,
+      titleHindi: readableTitle,
+      titleEnglish: readableTitle,
       extra: <String, dynamic>{
         'filePath': entry.filePath,
+        'className': entry.className,
         'accessor': entry.accessor,
       },
     );
@@ -108,9 +108,17 @@ void _bootstrapRegistry() {
   );
 }
 
-// --------------------------------------------------
-// MAIN APP
-// --------------------------------------------------
+String _formatLessonTitle(String id) {
+  final List<String> parts = id
+      .trim()
+      .split('_')
+      .where((String part) => part.isNotEmpty)
+      .toList();
+  if (parts.isEmpty) return id;
+  return parts
+      .map((String word) => '${word[0].toUpperCase()}${word.substring(1)}')
+      .join(' ');
+}
 
 class NoorMuslimApp extends StatefulWidget {
   const NoorMuslimApp({super.key});
@@ -121,13 +129,11 @@ class NoorMuslimApp extends StatefulWidget {
 
 class _NoorMuslimAppState extends State<NoorMuslimApp> {
   bool _useHindi = true;
-
   final AdService _adService = AdService();
 
   @override
   void initState() {
     super.initState();
-
     _initializeAds();
   }
 
@@ -196,10 +202,6 @@ class _NoorMuslimAppState extends State<NoorMuslimApp> {
   }
 }
 
-// --------------------------------------------------
-// HOME SCREEN
-// --------------------------------------------------
-
 class HomeScreen extends StatelessWidget {
   final bool useHindi;
   final VoidCallback onToggleLanguage;
@@ -218,28 +220,20 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          useHindi ? 'नूर मुस्लिम' : 'Noor Muslim',
-        ),
+        title: Text(useHindi ? 'नूर मुस्लिम' : 'Noor Muslim'),
         actions: [
           TextButton.icon(
             onPressed: onToggleLanguage,
             icon: const Icon(Icons.translate),
-            label: Text(
-              useHindi ? 'EN' : 'हिन्दी',
-            ),
-            style: TextButton.styleFrom(
-              foregroundColor: NoorColors.inkDark,
-            ),
+            label: Text(useHindi ? 'EN' : 'हिन्दी'),
+            style: TextButton.styleFrom(foregroundColor: NoorColors.inkDark),
           ),
         ],
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
-          child: BannerAdWidget(
-            adService: adService,
-          ),
+          child: BannerAdWidget(adService: adService),
         ),
       ),
       body: ListView(
@@ -254,8 +248,6 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 12),
           ],
           const SizedBox(height: 8),
-
-          // MEMORY GAME
           Card(
             elevation: 2,
             child: ListTile(
@@ -293,10 +285,7 @@ class HomeScreen extends StatelessWidget {
               },
             ),
           ),
-
           const SizedBox(height: 14),
-
-          // REWARDED AD
           RewardedAdButton(
             adService: adService,
             label: useHindi ? 'Rewarded Ad देखें' : 'Watch Rewarded Ad',
@@ -306,10 +295,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
-
-// --------------------------------------------------
-// CATEGORY CARD
-// --------------------------------------------------
 
 class _CategoryCard extends StatelessWidget {
   final int index;
