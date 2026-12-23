@@ -843,3 +843,51 @@ import 'ulta_pesh_data.dart' as ulta_pesh_data;
         () => ulta_pesh_data.UltaPeshData.items,
       ),
     ),
+import 'waw_leen_data.dart' as waw_leen_data;
+import 'waw_madda_data.dart' as waw_madda_data;
+import 'ya_leen_data.dart' as ya_leen_data;
+import 'ya_madda_data.dart' as ya_madda_data;
+import 'zabar_data.dart' as zabar_data;
+import 'zer_data.dart' as zer_data;
+    LessonRegistryEntry(
+      id: 'waw_leen',
+      filePath: 'lib/data/waw_leen_data.dart',
+      className: 'WawLeenData',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(() => waw_leen_data.WawLeenData.rows),
+    ),
+    LessonRegistryEntry(
+      id: 'waw_madda',
+      filePath: 'lib/data/waw_madda_data.dart',
+      className: 'WawMaddaData',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(() => waw_madda_data.WawMaddaData.rows),
+    ),
+    LessonRegistryEntry(
+      id: 'ya_leen',
+      filePath: 'lib/data/ya_leen_data.dart',
+      className: 'YaLeenData',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(() => ya_leen_data.YaLeenData.rows),
+    ),
+    LessonRegistryEntry(
+      id: 'ya_madda',
+      filePath: 'lib/data/ya_madda_data.dart',
+      className: 'YaMaddaData',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(() => ya_madda_data.YaMaddaData.rows),
+    ),
+    LessonRegistryEntry(
+      id: 'zabar',
+      filePath: 'lib/data/zabar_data.dart',
+      className: 'ZabarData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(() => zabar_data.ZabarData.items),
+    ),
+    LessonRegistryEntry(
+      id: 'zer',
+      filePath: 'lib/data/zer_data.dart',
+      className: 'ZerData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(() => zer_data.ZerData.items),
+    ),
