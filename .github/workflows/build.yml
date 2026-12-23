@@ -35,12 +35,12 @@ jobs:
           chmod +x gradlew
           ./gradlew --version
 
-      - name: Build Release APK
-        run: flutter build apk --release
+      - name: Build Debug APK
+        run: flutter build apk --debug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: noor-muslim-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: noor-muslim-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
