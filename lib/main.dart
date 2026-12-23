@@ -5,6 +5,7 @@ import 'data/data_registry.dart';
 import 'games/memory_game_screen.dart';
 import 'models/lesson_item.dart';
 import 'registry/lesson_registry.dart';
+import 'screens/category_lessons_screen.dart';
 import 'screens/lesson_player_screen.dart';
 import 'services/ad_service.dart';
 import 'theme/noor_colors.dart';
@@ -12,7 +13,9 @@ import 'widgets/banner_ad_widget.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  _bootstrapRegistry();
+  try {
+    _bootstrapRegistry();
+  } catch (_) {}
   runApp(const NoorMuslimApp());
 }
 
