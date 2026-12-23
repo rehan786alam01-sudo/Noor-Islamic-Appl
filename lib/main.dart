@@ -1,5 +1,8 @@
-// ignore: deprecated_member_use
+
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import 'ads/rewarded/rewarded_ad_button.dart';
 import 'data/data_registry.dart';
 import 'games/memory_game_screen.dart';
@@ -12,16 +15,32 @@ import 'widgets/banner_ad_widget.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  try {
-    _bootstrapRegistry();
-  } catch (_) {}
+
+  _initializeApp();
+
   runApp(const NoorMuslimApp());
 }
 
-void _bootstrapRegistry() {
-  if (LessonRegistry.categories.isNotEmpty) return;
+void _initializeApp() {
+  try {
+    _bootstrapRegistry();
+    debugPrint('Noor Muslim: Registry initialized successfully.');
+  } catch (error, stackTrace) {
+    debugPrint('Noor Muslim Registry Error: $error');
+    debugPrintStack(stackTrace: stackTrace);
+  }
+}
 
-  const List<LessonCategoryInfo> initialCategories = <LessonCategoryInfo>[
+// --------------------------------------------------
+// LESSON REGISTRY INITIALIZATION
+// --------------------------------------------------
+
+void _bootstrapRegistry() {
+  if (LessonRegistry.categories.isNotEmpty) {
+    return;
+  }
+
+  const List<LessonCategoryInfo> categories = [
     LessonCategoryInfo(
       key: 'qaida_qawaid',
       titleHindi: 'क़ायदा व क़वायद',
@@ -47,14 +66,22 @@ void _bootstrapRegistry() {
     ),
   ];
 
-  final List<LessonItem> qaidaLessons = <LessonItem>[];
-  final List<LessonItem> kalimatLessons = <LessonItem>[];
-  final List<LessonItem> namazLessons = <LessonItem>[];
+  final Map<String, List<LessonItem>> lessonGroups = {
+    'qaida_qawaid': <LessonItem>[],
+    'kalimat_islam': <LessonItem>[],
+    'namaz_surah': <LessonItem>[],
+  };
 
   for (final LessonRegistryEntry entry in NoorDataRegistry.entries) {
-    final String categoryKey = entry.id.startsWith('namaz_')
-        ? 'namaz_surah'
-        : (entry.id.startsWith('kalima_') ? 'kalimat_islam' : 'qaida_qawaid');
+    final String categoryKey;
+
+    if (entry.id.startsWith('namaz_')) {
+      categoryKey = 'namaz_surah';
+    } else if (entry.id.startsWith('kalima_')) {
+      categoryKey = 'kalimat_islam';
+    } else {
+      categoryKey = 'qaida_qawaid';
+    }
 
     final LessonItem item = LessonItem(
       id: entry.id,
@@ -67,24 +94,24 @@ void _bootstrapRegistry() {
       },
     );
 
-    if (categoryKey == 'namaz_surah') {
-      namazLessons.add(item);
-    } else if (categoryKey == 'kalimat_islam') {
-      kalimatLessons.add(item);
-    } else {
-      qaidaLessons.add(item);
-    }
+    lessonGroups[categoryKey]!.add(item);
   }
 
-  for (final LessonCategoryInfo category in initialCategories) {
-    final List<LessonItem> lessons = switch (category.key) {
-      'namaz_surah' => namazLessons,
-      'kalimat_islam' => kalimatLessons,
-      _ => qaidaLessons,
-    };
-    LessonRegistry.registerCategory(category, lessons);
+  for (final LessonCategoryInfo category in categories) {
+    LessonRegistry.registerCategory(
+      category,
+      lessonGroups[category.key] ?? <LessonItem>[],
+    );
   }
+
+  debugPrint(
+    'Noor Muslim: ${NoorDataRegistry.entries.length} lessons registered.',
+  );
 }
+
+// --------------------------------------------------
+// MAIN APP
+// --------------------------------------------------
 
 class NoorMuslimApp extends StatefulWidget {
   const NoorMuslimApp({super.key});
@@ -95,18 +122,25 @@ class NoorMuslimApp extends StatefulWidget {
 
 class _NoorMuslimAppState extends State<NoorMuslimApp> {
   bool _useHindi = true;
+
   final AdService _adService = AdService();
 
   @override
   void initState() {
     super.initState();
-    _adService.initialize();
+
+    _initializeAds();
   }
 
-  @override
-  void dispose() {
-    _adService.dispose();
-    super.dispose();
+  void _initializeAds() {
+    unawaited(
+      Future<void>.sync(() => _adService.initialize()).catchError(
+        (Object error, StackTrace stackTrace) {
+          debugPrint('Noor Muslim Ads Initialization Error: $error');
+          debugPrintStack(stackTrace: stackTrace);
+        },
+      ),
+    );
   }
 
   void _toggleLanguage() {
@@ -116,8 +150,14 @@ class _NoorMuslimAppState extends State<NoorMuslimApp> {
   }
 
   @override
+  void dispose() {
+    _adService.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = ColorScheme.fromSeed(
+    final ColorScheme colorScheme = ColorScheme.fromSeed(
       seedColor: NoorColors.badgeTeal,
       surface: NoorColors.paperCream,
       onSurface: NoorColors.inkDark,
@@ -129,7 +169,7 @@ class _NoorMuslimAppState extends State<NoorMuslimApp> {
       title: 'Noor Muslim',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: scheme,
+        colorScheme: colorScheme,
         scaffoldBackgroundColor: NoorColors.paperCream,
         appBarTheme: const AppBarTheme(
           backgroundColor: NoorColors.headerMint,
@@ -157,6 +197,10 @@ class _NoorMuslimAppState extends State<NoorMuslimApp> {
   }
 }
 
+// --------------------------------------------------
+// HOME SCREEN
+// --------------------------------------------------
+
 class HomeScreen extends StatelessWidget {
   final bool useHindi;
   final VoidCallback onToggleLanguage;
@@ -171,30 +215,41 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<LessonCategoryInfo> categories = LessonRegistry.categories;
+    final List<LessonCategoryInfo> categories =
+        LessonRegistry.categories;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(useHindi ? 'नूर मुस्लिम' : 'Noor Muslim'),
-        actions: <Widget>[
+        title: Text(
+          useHindi ? 'नूर मुस्लिम' : 'Noor Muslim',
+        ),
+        actions: [
           TextButton.icon(
             onPressed: onToggleLanguage,
             icon: const Icon(Icons.translate),
-            label: Text(useHindi ? 'EN' : 'हिन्दी'),
-            style: TextButton.styleFrom(foregroundColor: NoorColors.inkDark),
+            label: Text(
+              useHindi ? 'EN' : 'हिन्दी',
+            ),
+            style: TextButton.styleFrom(
+              foregroundColor: NoorColors.inkDark,
+            ),
           ),
         ],
       ),
+
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
-          child: BannerAdWidget(adService: adService),
+          child: BannerAdWidget(
+            adService: adService,
+          ),
         ),
       ),
+
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: <Widget>[
-          for (int i = 0; i < categories.length; i++) ...<Widget>[
+        children: [
+          for (int i = 0; i < categories.length; i++) ...[
             _CategoryCard(
               index: i,
               category: categories[i],
@@ -202,7 +257,11 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
           ],
+
           const SizedBox(height: 8),
+
+          // MEMORY GAME
+
           Card(
             elevation: 2,
             child: ListTile(
@@ -240,16 +299,26 @@ class HomeScreen extends StatelessWidget {
               },
             ),
           ),
+
           const SizedBox(height: 14),
+
+          // REWARDED AD
+
           RewardedAdButton(
             adService: adService,
-            label: useHindi ? 'Rewarded Ad देखें' : 'Watch Rewarded Ad',
+            label: useHindi
+                ? 'Rewarded Ad देखें'
+                : 'Watch Rewarded Ad',
           ),
         ],
       ),
     );
   }
 }
+
+// --------------------------------------------------
+// CATEGORY CARD
+// --------------------------------------------------
 
 class _CategoryCard extends StatelessWidget {
   final int index;
@@ -264,7 +333,8 @@ class _CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final int lessonCount = LessonRegistry.getLessons(category.key).length;
+    final int lessonCount =
+        LessonRegistry.getLessons(category.key).length;
 
     return Card(
       elevation: 1,
@@ -273,27 +343,34 @@ class _CategoryCard extends StatelessWidget {
           horizontal: 16,
           vertical: 10,
         ),
+
         leading: CircleAvatar(
           backgroundColor: NoorColors.badgeTeal,
           foregroundColor: NoorColors.paperCream,
           child: Text('${index + 1}'),
         ),
+
         title: Text(
-          useHindi ? category.titleHindi : category.titleEnglish,
+          useHindi
+              ? category.titleHindi
+              : category.titleEnglish,
           style: const TextStyle(
             fontWeight: FontWeight.w600,
             color: NoorColors.inkDark,
           ),
         ),
+
         subtitle: Text(
           useHindi
               ? '${category.subtitleHindi} • $lessonCount लेसन'
               : '${category.subtitleEnglish} • $lessonCount lessons',
         ),
+
         trailing: const Icon(
           Icons.chevron_right,
           color: NoorColors.badgeTeal,
         ),
+
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(
