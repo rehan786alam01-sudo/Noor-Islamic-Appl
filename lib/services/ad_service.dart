@@ -72,7 +72,6 @@ class AdService extends ChangeNotifier {
         },
         onAdFailedToLoad: (Ad ad, LoadAdError error) {
           _isBannerLoaded = false;
-          ad.dispose();
           notifyListeners();
           onFailed(ad, error);
         },
