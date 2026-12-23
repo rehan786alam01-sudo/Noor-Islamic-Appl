@@ -390,3 +390,103 @@ class NoorDataRegistry {
     ),
   ];
 }
+
+
+import 'abhyas_data.dart' as abhyas_data;
+import 'abhyas_khada_zabar_words_data.dart' as abhyas_khada_zabar_words_data;
+import 'abhyas_khada_zer_words_data.dart' as abhyas_khada_zer_words_data;
+import 'abhyas_madda_words_data.dart' as abhyas_madda_words_data;
+import 'abhyas_pesh_words_data.dart' as abhyas_pesh_words_data;
+import 'abhyas_tanween_words_data.dart' as abhyas_tanween_words_data;
+import 'abhyas_three_letter_words_data.dart' as abhyas_three_letter_words_data;
+import 'abhyas_ulta_pesh_words_data.dart' as abhyas_ulta_pesh_words_data;
+import 'abhyas_waw_leen_words_data.dart' as abhyas_waw_leen_words_data;
+import 'abhyas_waw_pesh_words_data.dart' as abhyas_waw_pesh_words_data;
+    LessonRegistryEntry(
+      id: 'abhyas_data',
+      filePath: 'lib/data/abhyas_data.dart',
+      className: 'AbhyasData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(() => abhyas_data.AbhyasData.items),
+    ),
+    LessonRegistryEntry(
+      id: 'abhyas_khada_zabar_words',
+      filePath: 'lib/data/abhyas_khada_zabar_words_data.dart',
+      className: 'AbhyasKhadaZabarWordsData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(
+        () => abhyas_khada_zabar_words_data.AbhyasKhadaZabarWordsData.items,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'abhyas_khada_zer_words',
+      filePath: 'lib/data/abhyas_khada_zer_words_data.dart',
+      className: 'AbhyasKhadaZerWordsData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(
+        () => abhyas_khada_zer_words_data.AbhyasKhadaZerWordsData.items,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'abhyas_madda_words',
+      filePath: 'lib/data/abhyas_madda_words_data.dart',
+      className: 'AbhyasMaddaWordsData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(
+        () => abhyas_madda_words_data.AbhyasMaddaWordsData.items,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'abhyas_pesh_words',
+      filePath: 'lib/data/abhyas_pesh_words_data.dart',
+      className: 'AbhyasPeshWordsData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(
+        () => abhyas_pesh_words_data.AbhyasPeshWordsData.items,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'abhyas_tanween_words',
+      filePath: 'lib/data/abhyas_tanween_words_data.dart',
+      className: 'AbhyasTanweenWordsData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(
+        () => abhyas_tanween_words_data.AbhyasTanweenWordsData.items,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'abhyas_three_letter_words',
+      filePath: 'lib/data/abhyas_three_letter_words_data.dart',
+      className: 'AbhyasThreeLetterWordsData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(
+        () => abhyas_three_letter_words_data.AbhyasThreeLetterWordsData.items,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'abhyas_ulta_pesh_words',
+      filePath: 'lib/data/abhyas_ulta_pesh_words_data.dart',
+      className: 'AbhyasUltaPeshWordsData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(
+        () => abhyas_ulta_pesh_words_data.AbhyasUltaPeshWordsData.items,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'abhyas_waw_leen_words',
+      filePath: 'lib/data/abhyas_waw_leen_words_data.dart',
+      className: 'AbhyasWawLeenWordsData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(
+        () => abhyas_waw_leen_words_data.AbhyasWawLeenWordsData.items,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'abhyas_waw_pesh_words',
+      filePath: 'lib/data/abhyas_waw_pesh_words_data.dart',
+      className: 'AbhyasWawPeshWordsData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(
+        () => abhyas_waw_pesh_words_data.AbhyasWawPeshWordsData.items,
+      ),
+    ),
