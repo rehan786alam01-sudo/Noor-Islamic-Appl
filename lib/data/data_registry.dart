@@ -737,3 +737,109 @@ import 'takhti_20_tashdeed_hurufe_madda_data.dart' as takhti_20_tashdeed_hurufe_
             .items,
       ),
     ),
+import 'takhti_21_hurufe_muqattaat_data.dart' as takhti_21_hurufe_muqattaat_data;
+import 'takhti_26_ijraye_qawaid_part1_data.dart' as takhti_26_ijraye_qawaid_part1_data;
+import 'takhti_26_ijraye_qawaid_part2_data.dart' as takhti_26_ijraye_qawaid_part2_data;
+import 'takhti_6_mashq_data.dart' as takhti_6_mashq_data;
+import 'takhti_6_mashq_part2_data.dart' as takhti_6_mashq_part2_data;
+import 'takhti_6_mashq_part3_data.dart' as takhti_6_mashq_part3_data;
+import 'tanween_wa_noone_sakin_data.dart' as tanween_wa_noone_sakin_data;
+import 'tashdeed_part1_data.dart' as tashdeed_part1_data;
+import 'tashdeed_part2_data.dart' as tashdeed_part2_data;
+import 'ulta_pesh_data.dart' as ulta_pesh_data;
+    LessonRegistryEntry(
+      id: 'takhti_21_hurufe_muqattaat',
+      filePath: 'lib/data/takhti_21_hurufe_muqattaat_data.dart',
+      className: 'Takhti21HurufeMuqattaatData',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(
+        () => takhti_21_hurufe_muqattaat_data
+            .Takhti21HurufeMuqattaatData
+            .rows,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'takhti_26_ijraye_qawaid_part1',
+      filePath: 'lib/data/takhti_26_ijraye_qawaid_part1_data.dart',
+      className: 'Takhti26IjrayeQawaidPart1Data',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(
+        () => takhti_26_ijraye_qawaid_part1_data
+            .Takhti26IjrayeQawaidPart1Data
+            .rows,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'takhti_26_ijraye_qawaid_part2',
+      filePath: 'lib/data/takhti_26_ijraye_qawaid_part2_data.dart',
+      className: 'Takhti26IjrayeQawaidPart2Data',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(
+        () => takhti_26_ijraye_qawaid_part2_data
+            .Takhti26IjrayeQawaidPart2Data
+            .rows,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'takhti_6_mashq',
+      filePath: 'lib/data/takhti_6_mashq_data.dart',
+      className: 'Takhti6MashqData',
+      accessor: 'lines',
+      loadItems: () => _safeLoad(
+        () => takhti_6_mashq_data.Takhti6MashqData.lines,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'takhti_6_mashq_part2',
+      filePath: 'lib/data/takhti_6_mashq_part2_data.dart',
+      className: 'Takhti6MashqPart2Data',
+      accessor: 'lines',
+      loadItems: () => _safeLoad(
+        () => takhti_6_mashq_part2_data.Takhti6MashqPart2Data.lines,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'takhti_6_mashq_part3',
+      filePath: 'lib/data/takhti_6_mashq_part3_data.dart',
+      className: 'Takhti6MashqPart3Data',
+      accessor: 'items',
+      loadItems: () => _safeLoad(
+        () => takhti_6_mashq_part3_data.Takhti6MashqPart3Data.items,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'tanween_wa_noone_sakin',
+      filePath: 'lib/data/tanween_wa_noone_sakin_data.dart',
+      className: 'TanweenWaNooneSakinData',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(
+        () => tanween_wa_noone_sakin_data.TanweenWaNooneSakinData.rows,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'tashdeed_part1',
+      filePath: 'lib/data/tashdeed_part1_data.dart',
+      className: 'TashdeedPart1Data',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(
+        () => tashdeed_part1_data.TashdeedPart1Data.rows,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'tashdeed_part2',
+      filePath: 'lib/data/tashdeed_part2_data.dart',
+      className: 'TashdeedPart2Data',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(
+        () => tashdeed_part2_data.TashdeedPart2Data.rows,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'ulta_pesh',
+      filePath: 'lib/data/ulta_pesh_data.dart',
+      className: 'UltaPeshData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(
+        () => ulta_pesh_data.UltaPeshData.items,
+      ),
+    ),
