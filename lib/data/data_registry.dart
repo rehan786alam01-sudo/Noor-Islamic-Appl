@@ -467,3 +467,75 @@ import 'kalima_tayyab_data.dart' as kalima_tayyab_data;
         () => kalima_tayyab_data.KalimateIslamData.kalimas,
       ),
     ),
+import 'khada_zabar_data.dart' as khada_zabar_data;
+import 'khada_zer_data.dart' as khada_zer_data;
+import 'lafze_allah_data.dart' as lafze_allah_data;
+import 'letters_data.dart' as letters_data;
+import 'madd_ka_bayan_data.dart' as madd_ka_bayan_data;
+import 'mashq_sukoon_jazm_data.dart' as mashq_sukoon_jazm_data;
+import 'matrayen_data.dart' as matrayen_data;
+import 'namaz_attahiyat_data.dart' as namaz_attahiyat_data;
+import 'namaz_ayatul_kursi_data.dart' as namaz_ayatul_kursi_data;
+    LessonRegistryEntry(
+      id: 'khada_zabar',
+      filePath: 'lib/data/khada_zabar_data.dart',
+      className: 'KhadaZabarData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(() => khada_zabar_data.KhadaZabarData.items),
+    ),
+    LessonRegistryEntry(
+      id: 'khada_zer',
+      filePath: 'lib/data/khada_zer_data.dart',
+      className: 'KhadaZerData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(() => khada_zer_data.KhadaZerData.items),
+    ),
+    LessonRegistryEntry(
+      id: 'lafze_allah',
+      filePath: 'lib/data/lafze_allah_data.dart',
+      className: 'LafzeAllahData',
+      accessor: 'sections',
+      loadItems: () => _safeLoad(() => lafze_allah_data.LafzeAllahData.sections),
+    ),
+    LessonRegistryEntry(
+      id: 'letters',
+      filePath: 'lib/data/letters_data.dart',
+      className: 'LettersData',
+      accessor: 'letters',
+      loadItems: () => _safeLoad(() => letters_data.LettersData.letters),
+    ),
+    LessonRegistryEntry(
+      id: 'madd_ka_bayan',
+      filePath: 'lib/data/madd_ka_bayan_data.dart',
+      className: 'MaddKaBayanData',
+      accessor: 'sections',
+      loadItems: () => _safeLoad(() => madd_ka_bayan_data.MaddKaBayanData.sections),
+    ),
+    LessonRegistryEntry(
+      id: 'mashq_sukoon_jazm',
+      filePath: 'lib/data/mashq_sukoon_jazm_data.dart',
+      className: 'MashqSukoonJazmData',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(() => mashq_sukoon_jazm_data.MashqSukoonJazmData.rows),
+    ),
+    LessonRegistryEntry(
+      id: 'matrayen',
+      filePath: 'lib/data/matrayen_data.dart',
+      className: 'MatrayenData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(() => matrayen_data.MatrayenData.items),
+    ),
+    LessonRegistryEntry(
+      id: 'namaz_attahiyat',
+      filePath: 'lib/data/namaz_attahiyat_data.dart',
+      className: 'NamazAttahiyatData',
+      accessor: 'segments',
+      loadItems: () => _safeLoad(() => namaz_attahiyat_data.NamazAttahiyatData.segments),
+    ),
+    LessonRegistryEntry(
+      id: 'namaz_ayatul_kursi',
+      filePath: 'lib/data/namaz_ayatul_kursi_data.dart',
+      className: 'NamazAyatulKursiData',
+      accessor: 'lines',
+      loadItems: () => _safeLoad(() => namaz_ayatul_kursi_data.NamazAyatulKursiData.lines),
+    ),
