@@ -25,32 +25,39 @@ class LessonRegistry {
     LessonCategoryInfo category,
     List<LessonItem> items,
   ) {
-    final int existingIndex =
-        _categories.indexWhere((LessonCategoryInfo c) => c.key == category.key);
+    final String normalizedKey = category.key.trim();
+    final int existingIndex = _categories.indexWhere(
+      (LessonCategoryInfo c) => c.key.trim() == normalizedKey,
+    );
+
     if (existingIndex >= 0) {
       _categories[existingIndex] = category;
     } else {
       _categories.add(category);
     }
-    _lessonsByKey[category.key] = List<LessonItem>.unmodifiable(items);
+
+    _lessonsByKey[normalizedKey] = List<LessonItem>.unmodifiable(items);
   }
 
   static void registerItems(String key, List<LessonItem> items) {
-    _lessonsByKey[key] = List<LessonItem>.unmodifiable(items);
+    final String normalizedKey = key.trim();
+    _lessonsByKey[normalizedKey] = List<LessonItem>.unmodifiable(items);
   }
 
   static List<LessonCategoryInfo> get categories =>
       List<LessonCategoryInfo>.unmodifiable(_categories);
 
   static List<LessonItem> getLessons(String key) {
-    return _lessonsByKey[key] ?? const <LessonItem>[];
+    return _lessonsByKey[key.trim()] ?? const <LessonItem>[];
   }
 
   static LessonItem? findLessonById(String key, String lessonId) {
-    final List<LessonItem>? list = _lessonsByKey[key];
+    final String targetId = lessonId.trim();
+    final List<LessonItem>? list = _lessonsByKey[key.trim()];
     if (list == null) return null;
+
     for (final LessonItem item in list) {
-      if (item.id == lessonId) return item;
+      if (item.id.trim() == targetId) return item;
     }
     return null;
   }
