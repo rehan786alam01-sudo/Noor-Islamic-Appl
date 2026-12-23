@@ -93,6 +93,39 @@ import 'ya_leen_data.dart' as ya_leen_data;
 import 'ya_madda_data.dart' as ya_madda_data;
 import 'zabar_data.dart' as zabar_data;
 import 'zer_data.dart' as zer_data;
+
+typedef LessonItemsLoader = List<dynamic> Function();
+
+List<dynamic> _safeLoad(dynamic Function() reader) {
+  try {
+    final dynamic value = reader();
+    if (value == null) return const <dynamic>[];
+    if (value is List<dynamic>) return value;
+    if (value is Iterable<dynamic>) return value.toList(growable: false);
+    return <dynamic>[value];
+  } catch (_) {
+    return const <dynamic>[];
+  }
+}
+
+class LessonRegistryEntry {
+  final String id;
+  final String filePath;
+  final String className;
+  final String accessor;
+  final LessonItemsLoader? loadItems;
+
+  const LessonRegistryEntry({
+    required this.id,
+    required this.filePath,
+    required this.className,
+    required this.accessor,
+    this.loadItems,
+  });
+}
+
+class NoorDataRegistry {
+  static final List<LessonRegistryEntry> entries = <LessonRegistryEntry>[
     LessonRegistryEntry(
       id: 'abhyas_data',
       filePath: 'lib/data/abhyas_data.dart',
@@ -906,3 +939,5 @@ import 'zer_data.dart' as zer_data;
       accessor: 'items',
       loadItems: () => _safeLoad(() => zer_data.ZerData.items),
     ),
+  ];
+}
