@@ -287,3 +287,89 @@ import 'harkat_abhyas_data.dart' as harkat_abhyas_data;
         () => harkat_abhyas_data.HarkatAbhyasData.items,
       ),
     ),
+import 'idgham_lam_data.dart' as idgham_lam_data;
+import 'idgham_mim_nun_data.dart' as idgham_mim_nun_data;
+import 'idgham_ra_data.dart' as idgham_ra_data;
+import 'idgham_ya_waw_data.dart' as idgham_ya_waw_data;
+import 'ijraye_qawaid_sakta_part1_data.dart' as ijraye_qawaid_sakta_part1_data;
+import 'ijraye_qawaid_sakta_part2_data.dart' as ijraye_qawaid_sakta_part2_data;
+import 'ikhfa_data.dart' as ikhfa_data;
+import 'ikhfa_idgham_safwi_data.dart' as ikhfa_idgham_safwi_data;
+import 'imtihan_sukoon_data.dart' as imtihan_sukoon_data;
+import 'iqlab_data.dart' as iqlab_data;
+    LessonRegistryEntry(
+      id: 'idgham_lam',
+      filePath: 'lib/data/idgham_lam_data.dart',
+      className: 'IdghamLamData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(() => idgham_lam_data.IdghamLamData.items),
+    ),
+    LessonRegistryEntry(
+      id: 'idgham_mim_nun',
+      filePath: 'lib/data/idgham_mim_nun_data.dart',
+      className: 'IdghamMimNunData',
+      accessor: 'sections',
+      loadItems: () => _safeLoad(() => idgham_mim_nun_data.IdghamMimNunData.sections),
+    ),
+    LessonRegistryEntry(
+      id: 'idgham_ra',
+      filePath: 'lib/data/idgham_ra_data.dart',
+      className: 'IdghamRaData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(() => idgham_ra_data.IdghamRaData.items),
+    ),
+    LessonRegistryEntry(
+      id: 'idgham_ya_waw',
+      filePath: 'lib/data/idgham_ya_waw_data.dart',
+      className: 'IdghamYaWawData',
+      accessor: 'sections',
+      loadItems: () => _safeLoad(() => idgham_ya_waw_data.IdghamYaWawData.sections),
+    ),
+    LessonRegistryEntry(
+      id: 'ijraye_qawaid_sakta_part1',
+      filePath: 'lib/data/ijraye_qawaid_sakta_part1_data.dart',
+      className: 'IjrayeQawaidSaktaPart1Data',
+      accessor: 'items',
+      loadItems: () => _safeLoad(
+        () => ijraye_qawaid_sakta_part1_data.IjrayeQawaidSaktaPart1Data.items,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'ijraye_qawaid_sakta_part2',
+      filePath: 'lib/data/ijraye_qawaid_sakta_part2_data.dart',
+      className: 'IjrayeQawaidSaktaPart2Data',
+      accessor: 'items',
+      loadItems: () => _safeLoad(
+        () => ijraye_qawaid_sakta_part2_data.IjrayeQawaidSaktaPart2Data.items,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'ikhfa',
+      filePath: 'lib/data/ikhfa_data.dart',
+      className: 'IkhfaData',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(() => ikhfa_data.IkhfaData.rows),
+    ),
+    LessonRegistryEntry(
+      id: 'ikhfa_idgham_safwi',
+      filePath: 'lib/data/ikhfa_idgham_safwi_data.dart',
+      className: 'IkhfaIdghamSafwiData',
+      accessor: 'sections',
+      loadItems: () => _safeLoad(
+        () => ikhfa_idgham_safwi_data.IkhfaIdghamSafwiData.sections,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'imtihan_sukoon',
+      filePath: 'lib/data/imtihan_sukoon_data.dart',
+      className: 'ImtihanSukoonData',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(() => imtihan_sukoon_data.ImtihanSukoonData.rows),
+    ),
+    LessonRegistryEntry(
+      id: 'iqlab',
+      filePath: 'lib/data/iqlab_data.dart',
+      className: 'IqlabData',
+      accessor: 'blocks',
+      loadItems: () => _safeLoad(() => iqlab_data.IqlabData.blocks),
+    ),
