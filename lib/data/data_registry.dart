@@ -539,3 +539,103 @@ import 'namaz_ayatul_kursi_data.dart' as namaz_ayatul_kursi_data;
       accessor: 'lines',
       loadItems: () => _safeLoad(() => namaz_ayatul_kursi_data.NamazAyatulKursiData.lines),
     ),
+import 'namaz_dua_e_qunoot_data.dart' as namaz_dua_e_qunoot_data;
+import 'namaz_dua_salam_data.dart' as namaz_dua_salam_data;
+import 'namaz_durood_sharif_data.dart' as namaz_durood_sharif_data;
+import 'namaz_ruku_sujud_data.dart' as namaz_ruku_sujud_data;
+import 'namaz_sana_tawwudh_data.dart' as namaz_sana_tawwudh_data;
+import 'namaz_surah_falaq_data.dart' as namaz_surah_falaq_data;
+import 'namaz_surah_fatiha_data.dart' as namaz_surah_fatiha_data;
+import 'namaz_surah_ikhlas_data.dart' as namaz_surah_ikhlas_data;
+import 'namaz_surah_kafirun_data.dart' as namaz_surah_kafirun_data;
+import 'namaz_surah_nas_data.dart' as namaz_surah_nas_data;
+    LessonRegistryEntry(
+      id: 'namaz_dua_e_qunoot',
+      filePath: 'lib/data/namaz_dua_e_qunoot_data.dart',
+      className: 'NamazDuaEQunootData',
+      accessor: 'lines',
+      loadItems: () => _safeLoad(
+        () => namaz_dua_e_qunoot_data.NamazDuaEQunootData.lines,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'namaz_dua_salam',
+      filePath: 'lib/data/namaz_dua_salam_data.dart',
+      className: 'NamazDuaSalamData',
+      accessor: 'duaLines',
+      loadItems: () => _safeLoad(
+        () => namaz_dua_salam_data.NamazDuaSalamData.duaLines,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'namaz_durood_sharif',
+      filePath: 'lib/data/namaz_durood_sharif_data.dart',
+      className: 'NamazDuroodSharifData',
+      accessor: 'lines',
+      loadItems: () => _safeLoad(
+        () => namaz_durood_sharif_data.NamazDuroodSharifData.lines,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'namaz_ruku_sujud',
+      filePath: 'lib/data/namaz_ruku_sujud_data.dart',
+      className: 'NamazRukuSujudData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(
+        () => namaz_ruku_sujud_data.NamazRukuSujudData.items,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'namaz_sana_tawwudh',
+      filePath: 'lib/data/namaz_sana_tawwudh_data.dart',
+      className: 'NamazSanaTawwudhData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(
+        () => namaz_sana_tawwudh_data.NamazSanaTawwudhData.items,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'namaz_surah_falaq',
+      filePath: 'lib/data/namaz_surah_falaq_data.dart',
+      className: 'NamazSurahFalaqData',
+      accessor: 'verses',
+      loadItems: () => _safeLoad(
+        () => namaz_surah_falaq_data.NamazSurahFalaqData.verses,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'namaz_surah_fatiha',
+      filePath: 'lib/data/namaz_surah_fatiha_data.dart',
+      className: 'NamazSurahFatihaData',
+      accessor: 'verses',
+      loadItems: () => _safeLoad(
+        () => namaz_surah_fatiha_data.NamazSurahFatihaData.verses,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'namaz_surah_ikhlas',
+      filePath: 'lib/data/namaz_surah_ikhlas_data.dart',
+      className: 'NamazSurahIkhlasData',
+      accessor: 'verses',
+      loadItems: () => _safeLoad(
+        () => namaz_surah_ikhlas_data.NamazSurahIkhlasData.verses,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'namaz_surah_kafirun',
+      filePath: 'lib/data/namaz_surah_kafirun_data.dart',
+      className: 'NamazSurahKafirunData',
+      accessor: 'verses',
+      loadItems: () => _safeLoad(
+        () => namaz_surah_kafirun_data.NamazSurahKafirunData.verses,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'namaz_surah_nas',
+      filePath: 'lib/data/namaz_surah_nas_data.dart',
+      className: 'NamazSurahNasData',
+      accessor: 'verses',
+      loadItems: () => _safeLoad(
+        () => namaz_surah_nas_data.NamazSurahNasData.verses,
+      ),
+    ),
