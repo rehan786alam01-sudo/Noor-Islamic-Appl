@@ -193,3 +193,97 @@ import 'daily_duas_food_data.dart' as daily_duas_food_data;
         () => daily_duas_food_data.DailyDuasFoodData.duas,
       ),
     ),
+import 'daily_duas_home_masjid_data.dart' as daily_duas_home_masjid_data;
+import 'do_pesh_data.dart' as do_pesh_data;
+import 'do_zabar_data.dart' as do_zabar_data;
+import 'do_zer_data.dart' as do_zer_data;
+import 'half_letters_part2_data.dart' as half_letters_part2_data;
+import 'half_letters_part3_data.dart' as half_letters_part3_data;
+import 'half_letters_part4_data.dart' as half_letters_part4_data;
+import 'half_letters_part5_data.dart' as half_letters_part5_data;
+import 'half_letters_recognition_data.dart' as half_letters_recognition_data;
+import 'harkat_abhyas_data.dart' as harkat_abhyas_data;
+    LessonRegistryEntry(
+      id: 'daily_duas_home_masjid',
+      filePath: 'lib/data/daily_duas_home_masjid_data.dart',
+      className: 'DailyDuasHomeMasjidData',
+      accessor: 'duas',
+      loadItems: () => _safeLoad(
+        () => daily_duas_home_masjid_data.DailyDuasHomeMasjidData.duas,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'do_pesh',
+      filePath: 'lib/data/do_pesh_data.dart',
+      className: 'DoPeshData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(() => do_pesh_data.DoPeshData.items),
+    ),
+    LessonRegistryEntry(
+      id: 'do_zabar',
+      filePath: 'lib/data/do_zabar_data.dart',
+      className: 'DoZabarData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(() => do_zabar_data.DoZabarData.items),
+    ),
+    LessonRegistryEntry(
+      id: 'do_zer',
+      filePath: 'lib/data/do_zer_data.dart',
+      className: 'DoZerData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(() => do_zer_data.DoZerData.items),
+    ),
+    LessonRegistryEntry(
+      id: 'half_letters_part2',
+      filePath: 'lib/data/half_letters_part2_data.dart',
+      className: 'HalfLettersPart2Data',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(
+        () => half_letters_part2_data.HalfLettersPart2Data.rows,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'half_letters_part3',
+      filePath: 'lib/data/half_letters_part3_data.dart',
+      className: 'HalfLettersPart3Data',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(
+        () => half_letters_part3_data.HalfLettersPart3Data.rows,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'half_letters_part4',
+      filePath: 'lib/data/half_letters_part4_data.dart',
+      className: 'HalfLettersPart4Data',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(
+        () => half_letters_part4_data.HalfLettersPart4Data.rows,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'half_letters_part5',
+      filePath: 'lib/data/half_letters_part5_data.dart',
+      className: 'HalfLettersPart5Data',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(
+        () => half_letters_part5_data.HalfLettersPart5Data.rows,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'half_letters_recognition',
+      filePath: 'lib/data/half_letters_recognition_data.dart',
+      className: 'HalfLettersRecognitionData',
+      accessor: 'rows',
+      loadItems: () => _safeLoad(
+        () => half_letters_recognition_data.HalfLettersRecognitionData.rows,
+      ),
+    ),
+    LessonRegistryEntry(
+      id: 'harkat_abhyas',
+      filePath: 'lib/data/harkat_abhyas_data.dart',
+      className: 'HarkatAbhyasData',
+      accessor: 'items',
+      loadItems: () => _safeLoad(
+        () => harkat_abhyas_data.HarkatAbhyasData.items,
+      ),
+    ),
