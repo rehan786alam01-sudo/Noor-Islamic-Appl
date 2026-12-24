@@ -1,23 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-class LessonItem {
-  final String id;
-  final String arabicText;
-  final String transliterationHindi;
-  final String transliterationEnglish;
-  final String translationHindi;
-  final String translationEnglish;
-
-  const LessonItem({
-    required this.id,
-    this.arabicText = '',
-    this.transliterationHindi = '',
-    this.transliterationEnglish = '',
-    this.translationHindi = '',
-    this.translationEnglish = '',
-  });
-}
-
 class QariOption {
   final String id;
   final String nameHindi;
@@ -51,7 +33,7 @@ class AudioPlayerService extends ChangeNotifier {
   String _selectedQariId = availableQaris.first.id;
   bool _useTtsFallback = true;
   String? _activeTtsText;
-  LessonItem? _currentItem;
+  String? _currentLessonId;
   String? _activeAudioPath;
   bool _isPlaying = false;
   bool _isAutoRepeatEnabled = false;
@@ -62,6 +44,12 @@ class AudioPlayerService extends ChangeNotifier {
   String get selectedQariId => _selectedQariId;
   bool get useTtsFallback => _useTtsFallback;
   String? get activeTtsText => _activeTtsText;
+  String? get currentLessonId => _currentLessonId;
+  String? get activeAudioPath => _activeAudioPath;
+  bool get isPlaying => _isPlaying;
+  bool get isAutoRepeatEnabled => _isAutoRepeatEnabled;
+  int get repeatTargetCount => _repeatTargetCount;
+  int get completedRepeats => _completedRepeats;
 
   QariOption get selectedQari {
     return availableQaris.firstWhere(
@@ -70,77 +58,63 @@ class AudioPlayerService extends ChangeNotifier {
     );
   }
 
-  LessonItem? get currentItem => _currentItem;
-  String? get activeAudioPath => _activeAudioPath;
-  bool get isPlaying => _isPlaying;
-  bool get isAutoRepeatEnabled => _isAutoRepeatEnabled;
-  int get repeatTargetCount => _repeatTargetCount;
-  int get completedRepeats => _completedRepeats;
-
-  String resolveAudioPathForItem(LessonItem item) {
+  String resolveAssetPath(String lessonId) {
     final String safeId =
-        item.id.trim().replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
-    return 'assets/audio/${selectedQari.folderName}/$safeId.mp3';
-  }
-
-  String extractTextForTts(LessonItem item, {bool preferHindi = true}) {
-    final String primary = item.arabicText.trim();
-    if (primary.isNotEmpty) return primary;
-
-    final String transliteration = preferHindi
-        ? item.transliterationHindi.trim()
-        : item.transliterationEnglish.trim();
-    if (transliteration.isNotEmpty) return transliteration;
-
-    return preferHindi
-        ? item.translationHindi.trim()
-        : item.translationEnglish.trim();
+        lessonId.trim().replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    return 'audio/${selectedQari.folderName}/$safeId.mp3';
   }
 
   void setUseTtsFallback(bool enabled) {
     _useTtsFallback = enabled;
     if (!_useTtsFallback) {
       _activeTtsText = null;
-    } else if (_currentItem != null) {
-      _activeTtsText = extractTextForTts(_currentItem!);
     }
     notifyListeners();
   }
 
   Future<void> selectQari(String qariId, {bool replayCurrent = true}) async {
     final bool exists = availableQaris.any((QariOption q) => q.id == qariId);
-    if (!exists) return;
+    if (!exists || _selectedQariId == qariId) return;
 
     _selectedQariId = qariId;
-    if (_currentItem != null) {
-      _activeAudioPath = resolveAudioPathForItem(_currentItem!);
-      _completedRepeats = 0;
+    _completedRepeats = 0;
+
+    if (_currentLessonId != null) {
+      _activeAudioPath = resolveAssetPath(_currentLessonId!);
       if (replayCurrent) {
-        _isPlaying = true;
+        await _startPlayback(_activeAudioPath!, _activeTtsText);
       }
     }
     notifyListeners();
   }
 
-  Future<void> playItem(
-    LessonItem item, {
+  Future<void> playLessonAudio({
+    required String lessonId,
+    String? ttsText,
     bool resetRepeatCounter = true,
-    bool preferHindi = true,
   }) async {
-    _currentItem = item;
-    _activeAudioPath = resolveAudioPathForItem(item);
-    _activeTtsText =
-        _useTtsFallback ? extractTextForTts(item, preferHindi: preferHindi) : null;
+    _currentLessonId = lessonId;
+    _activeAudioPath = resolveAssetPath(lessonId);
+    _activeTtsText = _useTtsFallback ? ttsText?.trim() : null;
+
     if (resetRepeatCounter) {
       _completedRepeats = 0;
     }
-    _isPlaying = true;
+
+    await _startPlayback(_activeAudioPath!, _activeTtsText);
     notifyListeners();
+  }
+
+  Future<void> _startPlayback(String assetPath, String? ttsText) async {
+    _isPlaying = true;
+    // TODO: यहाँ audioplayers / just_audio से assetPath चलाएँ;
+    // अगर asset मौजूद न हो और _useTtsFallback true हो तो flutter_tts से ttsText बोलें।
   }
 
   Future<void> pause() async {
     if (!_isPlaying) return;
     _isPlaying = false;
+    // TODO: player.pause(); tts.stop();
     notifyListeners();
   }
 
@@ -148,6 +122,7 @@ class AudioPlayerService extends ChangeNotifier {
     _isPlaying = false;
     _activeTtsText = null;
     _completedRepeats = 0;
+    // TODO: player.stop(); tts.stop();
     notifyListeners();
   }
 
@@ -167,23 +142,18 @@ class AudioPlayerService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> onTrackCompleted({bool preferHindi = true}) async {
-    final LessonItem? item = _currentItem;
-    if (item == null) {
-      _isPlaying = false;
-      _activeTtsText = null;
-      notifyListeners();
+  Future<void> onTrackCompleted() async {
+    final String? lessonId = _currentLessonId;
+    if (lessonId == null) {
+      await stop();
       return;
     }
 
     if (_isAutoRepeatEnabled) {
       _completedRepeats += 1;
       if (_completedRepeats < _repeatTargetCount) {
-        _activeAudioPath = resolveAudioPathForItem(item);
-        _activeTtsText = _useTtsFallback
-            ? extractTextForTts(item, preferHindi: preferHindi)
-            : null;
-        _isPlaying = true;
+        _activeAudioPath = resolveAssetPath(lessonId);
+        await _startPlayback(_activeAudioPath!, _activeTtsText);
         notifyListeners();
         return;
       }
@@ -193,5 +163,11 @@ class AudioPlayerService extends ChangeNotifier {
     _isPlaying = false;
     _activeTtsText = null;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    // TODO: player.dispose(); tts.stop();
+    super.dispose();
   }
 }
