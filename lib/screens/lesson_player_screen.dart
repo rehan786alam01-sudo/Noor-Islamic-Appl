@@ -129,6 +129,47 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   int _playbackToken = 0;
   Timer? _autoPlayTimer;
 
+  static const List<String> _containerKeys = <String>[
+    'items',
+    'rows',
+    'lines',
+    'verses',
+    'sections',
+    'blocks',
+    'entries',
+    'lessons',
+    'segments',
+    'duas',
+    'phrases',
+    'groups',
+    'letters',
+    'kalimas',
+    'duaLines',
+    'specialRules',
+  ];
+
+  static const List<String> _textKeys = <String>[
+    'arabic',
+    'ar',
+    'textAr',
+    'uthmani',
+    'hindi',
+    'hi',
+    'labelHindi',
+    'titleHindi',
+    'english',
+    'en',
+    'labelEnglish',
+    'titleEnglish',
+    'transliteration',
+    'translation',
+    'meaning',
+    'urdu',
+    'text',
+    'label',
+    'title',
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -161,7 +202,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     List<_LessonLineEntry> out, {
     required int depth,
   }) {
-    if (node == null || depth > 5) return;
+    if (node == null || depth > 6) return;
 
     if (node is String) {
       final String trimmed = node.trim();
@@ -178,60 +219,8 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     }
 
     if (node is Map) {
-      final String? arabic = _pickString(node, const <String>[
-        'arabic',
-        'ar',
-        'textAr',
-        'uthmani',
-      ]);
-      final String? hindi = _pickString(node, const <String>[
-        'hindi',
-        'hi',
-        'labelHindi',
-        'titleHindi',
-      ]);
-      final String? english = _pickString(node, const <String>[
-        'english',
-        'en',
-        'labelEnglish',
-        'titleEnglish',
-        'transliteration',
-      ]);
-      final String? translation = _pickString(node, const <String>[
-        'translation',
-        'meaning',
-        'urdu',
-        'text',
-        'label',
-        'title',
-      ]);
-
-      final String? primary = widget.useHindi
-          ? (hindi ?? translation ?? english)
-          : (english ?? translation ?? hindi);
-      final String? secondary = widget.useHindi
-          ? (english != primary ? english : null)
-          : (hindi != primary ? hindi : null);
-
-      final _LessonLineEntry entry = _LessonLineEntry(
-        arabic: arabic,
-        primary: primary,
-        secondary: secondary,
-      );
-      if (entry.hasContent) {
-        out.add(entry);
-      }
-
-      for (final String key in const <String>[
-        'items',
-        'rows',
-        'lines',
-        'verses',
-        'sections',
-        'blocks',
-        'entries',
-        'lessons',
-      ]) {
+      _addEntryFromMap(node, out);
+      for (final String key in _containerKeys) {
         if (node.containsKey(key)) {
           _collectEntries(node[key], out, depth: depth + 1);
         }
@@ -246,42 +235,175 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
       return;
     }
 
+    // Custom Dart objects / models: try toMap() / toJson() first
     try {
       final dynamic dyn = node as dynamic;
-      for (final String getter in const <String>[
-        'items',
-        'rows',
-        'lines',
-        'verses',
-        'sections',
-        'blocks',
-      ]) {
-        try {
-          final dynamic val = _readGetter(dyn, getter);
-          if (val != null) {
-            _collectEntries(val, out, depth: depth + 1);
+      final dynamic mapVal = _tryInvokeMap(dyn);
+      if (mapVal is Map) {
+        _addEntryFromMap(mapVal, out);
+        for (final String key in _containerKeys) {
+          if (mapVal.containsKey(key)) {
+            _collectEntries(mapVal[key], out, depth: depth + 1);
           }
-        } catch (_) {}
+        }
+        return;
       }
     } catch (_) {}
+
+    // Fallback: read common getters on custom objects
+    final Map<dynamic, dynamic> extracted = <dynamic, dynamic>{};
+    for (final String key in _textKeys) {
+      final dynamic val = _tryReadField(node, key);
+      if (val != null) {
+        extracted[key] = val;
+      }
+    }
+    if (extracted.isNotEmpty) {
+      _addEntryFromMap(extracted, out);
+    }
+
+    for (final String key in _containerKeys) {
+      final dynamic val = _tryReadField(node, key);
+      if (val != null) {
+        _collectEntries(val, out, depth: depth + 1);
+      }
+    }
   }
 
-  dynamic _readGetter(dynamic obj, String name) {
-    switch (name) {
-      case 'items':
-        return obj.items;
-      case 'rows':
-        return obj.rows;
-      case 'lines':
-        return obj.lines;
-      case 'verses':
-        return obj.verses;
-      case 'sections':
-        return obj.sections;
-      case 'blocks':
-        return obj.blocks;
-      default:
-        return null;
+  void _addEntryFromMap(Map<dynamic, dynamic> map, List<_LessonLineEntry> out) {
+    final String? arabic = _pickString(map, const <String>[
+      'arabic',
+      'ar',
+      'textAr',
+      'uthmani',
+    ]);
+    final String? hindi = _pickString(map, const <String>[
+      'hindi',
+      'hi',
+      'labelHindi',
+      'titleHindi',
+    ]);
+    final String? english = _pickString(map, const <String>[
+      'english',
+      'en',
+      'labelEnglish',
+      'titleEnglish',
+      'transliteration',
+    ]);
+    final String? translation = _pickString(map, const <String>[
+      'translation',
+      'meaning',
+      'urdu',
+      'text',
+      'label',
+      'title',
+    ]);
+
+    final String? primary = widget.useHindi
+        ? (hindi ?? translation ?? english)
+        : (english ?? translation ?? hindi);
+    final String? secondary = widget.useHindi
+        ? (english != primary ? english : null)
+        : (hindi != primary ? hindi : null);
+
+    final _LessonLineEntry entry = _LessonLineEntry(
+      arabic: arabic,
+      primary: primary,
+      secondary: secondary,
+    );
+    if (entry.hasContent) {
+      out.add(entry);
+    }
+  }
+
+  dynamic _tryInvokeMap(dynamic obj) {
+    try {
+      return obj.toMap();
+    } catch (_) {}
+    try {
+      return obj.toJson();
+    } catch (_) {}
+    return null;
+  }
+
+  dynamic _tryReadField(dynamic obj, String name) {
+    try {
+      switch (name) {
+        case 'arabic':
+          return obj.arabic;
+        case 'ar':
+          return obj.ar;
+        case 'textAr':
+          return obj.textAr;
+        case 'uthmani':
+          return obj.uthmani;
+        case 'hindi':
+          return obj.hindi;
+        case 'hi':
+          return obj.hi;
+        case 'labelHindi':
+          return obj.labelHindi;
+        case 'titleHindi':
+          return obj.titleHindi;
+        case 'english':
+          return obj.english;
+        case 'en':
+          return obj.en;
+        case 'labelEnglish':
+          return obj.labelEnglish;
+        case 'titleEnglish':
+          return obj.titleEnglish;
+        case 'transliteration':
+          return obj.transliteration;
+        case 'translation':
+          return obj.translation;
+        case 'meaning':
+          return obj.meaning;
+        case 'urdu':
+          return obj.urdu;
+        case 'text':
+          return obj.text;
+        case 'label':
+          return obj.label;
+        case 'title':
+          return obj.title;
+        case 'items':
+          return obj.items;
+        case 'rows':
+          return obj.rows;
+        case 'lines':
+          return obj.lines;
+        case 'verses':
+          return obj.verses;
+        case 'sections':
+          return obj.sections;
+        case 'blocks':
+          return obj.blocks;
+        case 'entries':
+          return obj.entries;
+        case 'lessons':
+          return obj.lessons;
+        case 'segments':
+          return obj.segments;
+        case 'duas':
+          return obj.duas;
+        case 'phrases':
+          return obj.phrases;
+        case 'groups':
+          return obj.groups;
+        case 'letters':
+          return obj.letters;
+        case 'kalimas':
+          return obj.kalimas;
+        case 'duaLines':
+          return obj.duaLines;
+        case 'specialRules':
+          return obj.specialRules;
+        default:
+          return null;
+      }
+    } catch (_) {
+      return null;
     }
   }
 
