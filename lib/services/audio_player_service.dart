@@ -1,4 +1,7 @@
+import 'dart:async';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 
 class QariOption {
   final String id;
@@ -30,6 +33,13 @@ class AudioPlayerService extends ChangeNotifier {
     ),
   ];
 
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  final FlutterTts _tts = FlutterTts();
+
+  bool _initialized = false;
+  bool _isDisposed = false;
+  int _playbackSession = 0;
+
   String _selectedQariId = availableQaris.first.id;
   bool _useTtsFallback = true;
   String? _activeTtsText;
@@ -39,6 +49,10 @@ class AudioPlayerService extends ChangeNotifier {
   bool _isAutoRepeatEnabled = false;
   int _repeatTargetCount = 3;
   int _completedRepeats = 0;
+
+  AudioPlayerService() {
+    unawaited(_initEngines());
+  }
 
   List<QariOption> get qaris => availableQaris;
   String get selectedQariId => _selectedQariId;
@@ -58,6 +72,24 @@ class AudioPlayerService extends ChangeNotifier {
     );
   }
 
+  Future<void> _initEngines() async {
+    if (_initialized || _isDisposed) return;
+    _initialized = true;
+
+    _audioPlayer.onPlayerComplete.listen((_) async {
+      if (_isDisposed) return;
+      await onTrackCompleted();
+    });
+
+    try {
+      await _tts.awaitSpeakCompletion(true);
+      _tts.setCompletionHandler(() async {
+        if (_isDisposed) return;
+        await onTrackCompleted();
+      });
+    } catch (_) {}
+  }
+
   String resolveAssetPath(String lessonId) {
     final String safeId =
         lessonId.trim().replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
@@ -69,7 +101,7 @@ class AudioPlayerService extends ChangeNotifier {
     if (!_useTtsFallback) {
       _activeTtsText = null;
     }
-    notifyListeners();
+    _safeNotify();
   }
 
   Future<void> selectQari(String qariId, {bool replayCurrent = true}) async {
@@ -82,10 +114,15 @@ class AudioPlayerService extends ChangeNotifier {
     if (_currentLessonId != null) {
       _activeAudioPath = resolveAssetPath(_currentLessonId!);
       if (replayCurrent) {
-        await _startPlayback(_activeAudioPath!, _activeTtsText);
+        final int session = ++_playbackSession;
+        await _startPlayback(
+          session: session,
+          assetPath: _activeAudioPath!,
+          ttsText: _activeTtsText,
+        );
       }
     }
-    notifyListeners();
+    _safeNotify();
   }
 
   Future<void> playLessonAudio({
@@ -93,6 +130,10 @@ class AudioPlayerService extends ChangeNotifier {
     String? ttsText,
     bool resetRepeatCounter = true,
   }) async {
+    await _initEngines();
+    if (_isDisposed) return;
+
+    final int session = ++_playbackSession;
     _currentLessonId = lessonId;
     _activeAudioPath = resolveAssetPath(lessonId);
     _activeTtsText = _useTtsFallback ? ttsText?.trim() : null;
@@ -101,29 +142,80 @@ class AudioPlayerService extends ChangeNotifier {
       _completedRepeats = 0;
     }
 
-    await _startPlayback(_activeAudioPath!, _activeTtsText);
-    notifyListeners();
+    await _startPlayback(
+      session: session,
+      assetPath: _activeAudioPath!,
+      ttsText: _activeTtsText,
+    );
+    _safeNotify();
   }
 
-  Future<void> _startPlayback(String assetPath, String? ttsText) async {
+  Future<void> _startPlayback({
+    required int session,
+    required String assetPath,
+    required String? ttsText,
+  }) async {
+    if (_isDisposed || session != _playbackSession) return;
+
     _isPlaying = true;
-    // TODO: यहाँ audioplayers / just_audio से assetPath चलाएँ;
-    // अगर asset मौजूद न हो और _useTtsFallback true हो तो flutter_tts से ttsText बोलें।
+
+    try {
+      await _tts.stop();
+      await _audioPlayer.stop();
+      if (_isDisposed || session != _playbackSession) return;
+
+      await _audioPlayer.play(AssetSource(assetPath));
+      return;
+    } catch (_) {
+      // लोकल ऑडियो न हो तो चुपचाप TTS पर जाएँ
+    }
+
+    if (_isDisposed || session != _playbackSession) return;
+
+    final String cleanText = (ttsText ?? '').trim();
+    if (_useTtsFallback && cleanText.isNotEmpty) {
+      try {
+        final bool isArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(cleanText);
+        await _tts.setLanguage(isArabic ? 'ar-SA' : 'hi-IN');
+        if (_isDisposed || session != _playbackSession) return;
+
+        await _tts.speak(cleanText);
+        return;
+      } catch (_) {}
+    }
+
+    if (session == _playbackSession) {
+      _isPlaying = false;
+    }
   }
 
   Future<void> pause() async {
     if (!_isPlaying) return;
+    _playbackSession++;
     _isPlaying = false;
-    // TODO: player.pause(); tts.stop();
-    notifyListeners();
+
+    try {
+      await _audioPlayer.pause();
+    } catch (_) {}
+    try {
+      await _tts.stop();
+    } catch (_) {}
+    _safeNotify();
   }
 
   Future<void> stop() async {
+    _playbackSession++;
     _isPlaying = false;
     _activeTtsText = null;
     _completedRepeats = 0;
-    // TODO: player.stop(); tts.stop();
-    notifyListeners();
+
+    try {
+      await _audioPlayer.stop();
+    } catch (_) {}
+    try {
+      await _tts.stop();
+    } catch (_) {}
+    _safeNotify();
   }
 
   void toggleAutoRepeat({int? targetCount}) {
@@ -132,19 +224,19 @@ class AudioPlayerService extends ChangeNotifier {
     }
     _isAutoRepeatEnabled = !_isAutoRepeatEnabled;
     _completedRepeats = 0;
-    notifyListeners();
+    _safeNotify();
   }
 
   void setRepeatTargetCount(int count) {
     if (count < 1) return;
     _repeatTargetCount = count;
     _completedRepeats = 0;
-    notifyListeners();
+    _safeNotify();
   }
 
   Future<void> onTrackCompleted() async {
     final String? lessonId = _currentLessonId;
-    if (lessonId == null) {
+    if (lessonId == null || _isDisposed) {
       await stop();
       return;
     }
@@ -152,9 +244,14 @@ class AudioPlayerService extends ChangeNotifier {
     if (_isAutoRepeatEnabled) {
       _completedRepeats += 1;
       if (_completedRepeats < _repeatTargetCount) {
+        final int session = ++_playbackSession;
         _activeAudioPath = resolveAssetPath(lessonId);
-        await _startPlayback(_activeAudioPath!, _activeTtsText);
-        notifyListeners();
+        await _startPlayback(
+          session: session,
+          assetPath: _activeAudioPath!,
+          ttsText: _activeTtsText,
+        );
+        _safeNotify();
         return;
       }
     }
@@ -162,12 +259,21 @@ class AudioPlayerService extends ChangeNotifier {
     _completedRepeats = 0;
     _isPlaying = false;
     _activeTtsText = null;
-    notifyListeners();
+    _safeNotify();
+  }
+
+  void _safeNotify() {
+    if (!_isDisposed) {
+      notifyListeners();
+    }
   }
 
   @override
   void dispose() {
-    // TODO: player.dispose(); tts.stop();
+    _isDisposed = true;
+    _playbackSession++;
+    unawaited(_audioPlayer.dispose());
+    unawaited(_tts.stop());
     super.dispose();
   }
 }
