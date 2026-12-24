@@ -108,6 +108,26 @@ List<dynamic> _safeLoad(dynamic Function() reader) {
   }
 }
 
+List<dynamic> _loadKalimaShahadat() {
+  try {
+    return _safeLoad(
+      () => kalima_shahadat_data.KalimateIslamData.kalimas,
+    );
+  } catch (_) {
+    return const <dynamic>[];
+  }
+}
+
+List<dynamic> _loadKalimaTayyab() {
+  try {
+    return _safeLoad(
+      () => kalima_tayyab_data.KalimateIslamData.kalimas,
+    );
+  } catch (_) {
+    return const <dynamic>[];
+  }
+}
+
 class LessonRegistryEntry {
   final String id;
   final String filePath;
@@ -519,9 +539,7 @@ class NoorDataRegistry {
       filePath: 'lib/data/kalima_shahadat_data.dart',
       className: 'KalimaShahadatData',
       accessor: 'kalimas',
-      loadItems: () => _safeLoad(
-        () => kalima_shahadat_data.KalimateIslamData.kalimas,
-      ),
+      loadItems: _loadKalimaShahadat,
     ),
     LessonRegistryEntry(
       id: 'kalima_tamjeed',
@@ -546,9 +564,7 @@ class NoorDataRegistry {
       filePath: 'lib/data/kalima_tayyab_data.dart',
       className: 'KalimaTayyabData',
       accessor: 'kalimas',
-      loadItems: () => _safeLoad(
-        () => kalima_tayyab_data.KalimateIslamData.kalimas,
-      ),
+      loadItems: _loadKalimaTayyab,
     ),
     LessonRegistryEntry(
       id: 'khada_zabar',
