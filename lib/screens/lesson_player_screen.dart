@@ -82,20 +82,6 @@ class CategoryLessonsScreen extends StatelessWidget {
   }
 }
 
-class LessonTileData {
-  final String arabic;
-  final String labelHindi;
-  final String labelEnglish;
-  final Color color;
-
-  const LessonTileData({
-    required this.arabic,
-    required this.labelHindi,
-    required this.labelEnglish,
-    required this.color,
-  });
-}
-
 class _LessonLineEntry {
   final String? arabic;
   final String? primary;
@@ -142,24 +128,6 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   bool _isHifzMode = false;
   int _playbackToken = 0;
   Timer? _autoPlayTimer;
-
-  static const List<LessonTileData> _takhtiTiles = <LessonTileData>[
-    LessonTileData(arabic: 'ط', labelHindi: 'तो', labelEnglish: 'To', color: Colors.black),
-    LessonTileData(arabic: 'ظ', labelHindi: 'ज़ो', labelEnglish: 'Zo', color: Colors.orange),
-    LessonTileData(arabic: 'ع', labelHindi: 'ऐन', labelEnglish: 'Ain', color: Colors.blue),
-    LessonTileData(arabic: 'غ', labelHindi: 'ग़ैन', labelEnglish: 'Ghain', color: Colors.pink),
-    LessonTileData(arabic: 'ف', labelHindi: 'फ़ा', labelEnglish: 'Fa', color: Colors.pinkAccent),
-    LessonTileData(arabic: 'ق', labelHindi: 'क़ाफ़', labelEnglish: 'Qaf', color: Colors.red),
-    LessonTileData(arabic: 'ك', labelHindi: 'काफ़', labelEnglish: 'Kaf', color: Colors.green),
-    LessonTileData(arabic: 'ل', labelHindi: 'लाम', labelEnglish: 'Lam', color: Colors.brown),
-    LessonTileData(arabic: 'م', labelHindi: 'मीम', labelEnglish: 'Meem', color: Colors.lightBlue),
-    LessonTileData(arabic: 'ن', labelHindi: 'नून', labelEnglish: 'Noon', color: Colors.redAccent),
-    LessonTileData(arabic: 'و', labelHindi: 'वाव', labelEnglish: 'Waw', color: Colors.indigo),
-    LessonTileData(arabic: 'ه', labelHindi: 'हा', labelEnglish: 'Ha', color: Colors.deepOrange),
-    LessonTileData(arabic: 'ء', labelHindi: 'हमज़ा', labelEnglish: 'Hamza', color: Colors.red),
-    LessonTileData(arabic: 'ي', labelHindi: 'या', labelEnglish: 'Ya', color: Colors.green),
-    LessonTileData(arabic: 'ى', labelHindi: 'या', labelEnglish: 'Ya', color: Colors.purple),
-  ];
 
   @override
   void initState() {
@@ -278,7 +246,6 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
       return;
     }
 
-    // Custom data classes (e.g., models with getters)
     try {
       final dynamic dyn = node as dynamic;
       for (final String getter in const <String>[
@@ -354,11 +321,10 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     final int token = ++_playbackToken;
     final LessonItem currentLesson = widget.lessons[_currentIndex];
     final List<_LessonLineEntry> lines = _getLinesForLesson(currentLesson);
-    final int totalSteps = lines.isNotEmpty ? lines.length : _takhtiTiles.length;
-    if (totalSteps == 0) return;
+    if (lines.isEmpty) return;
 
     int step = _activeIndex ?? 0;
-    if (step < 0 || step >= totalSteps) step = 0;
+    if (step < 0 || step >= lines.length) step = 0;
 
     setState(() {
       _isPlaying = true;
@@ -370,10 +336,12 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
 
       final LessonItem activeLesson = widget.lessons[_currentIndex];
       final List<_LessonLineEntry> activeLines = _getLinesForLesson(activeLesson);
-      final int count =
-          activeLines.isNotEmpty ? activeLines.length : _takhtiTiles.length;
+      if (activeLines.isEmpty) {
+        _stopAutoPlay();
+        return;
+      }
 
-      if (step + 1 < count) {
+      if (step + 1 < activeLines.length) {
         step++;
         setState(() => _activeIndex = step);
       } else if (_isRepeat) {
@@ -505,137 +473,50 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
           final LessonItem lesson = widget.lessons[pageIndex];
           final List<_LessonLineEntry> lines = _getLinesForLesson(lesson);
 
-          if (lines.isNotEmpty) {
-            return ListView.separated(
-              padding: const EdgeInsets.all(14),
-              itemCount: lines.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
-              itemBuilder: (BuildContext context, int index) {
-                final _LessonLineEntry line = lines[index];
-                final bool isSelected =
-                    pageIndex == _currentIndex && _activeIndex == index;
-                final bool hideLine = _isHifzMode &&
-                    !_revealedIndices.contains(index) &&
-                    !isSelected;
-
-                final String preview = <String>[
-                  if (line.arabic != null) line.arabic!,
-                  if (line.primary != null) line.primary!,
-                ].join(' — ');
-
-                return InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: () => _onEntryTap(index, previewText: preview),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? Colors.amber.withValues(alpha: 0.35)
-                          : Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: isSelected ? scheme.primary : Colors.black26,
-                        width: isSelected ? 2.5 : 1,
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: <Widget>[
-                            Text(
-                              '${index + 1}',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: scheme.primary,
-                              ),
-                            ),
-                            if (hideLine)
-                              Text(
-                                widget.useHindi
-                                    ? 'हिफ़्ज़ (छूकर देखें)'
-                                    : 'Hifz (Tap to reveal)',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                          ],
-                        ),
-                        if (line.arabic != null) ...<Widget>[
-                          const SizedBox(height: 6),
-                          Text(
-                            hideLine ? '••••••' : line.arabic!,
-                            textDirection: TextDirection.rtl,
-                            textAlign: TextAlign.right,
-                            style: TextStyle(
-                              fontSize: hideLine ? 24 : 32,
-                              fontWeight: FontWeight.bold,
-                              color: hideLine ? Colors.grey : Colors.black87,
-                            ),
-                          ),
-                        ],
-                        if (line.primary != null) ...<Widget>[
-                          const SizedBox(height: 6),
-                          Text(
-                            hideLine ? '••••' : line.primary!,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: hideLine ? Colors.grey : Colors.black87,
-                            ),
-                          ),
-                        ],
-                        if (line.secondary != null && !hideLine) ...<Widget>[
-                          const SizedBox(height: 4),
-                          Text(
-                            line.secondary!,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: Colors.black54,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
+          if (lines.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  widget.useHindi
+                      ? 'इस लेसन का डेटा अभी उपलब्ध नहीं है।'
+                      : 'No lesson content available yet.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black54,
                   ),
-                );
-              },
+                ),
+              ),
             );
           }
 
-          // Fallback when lesson data is not yet loaded/available
-          return GridView.builder(
-            padding: const EdgeInsets.all(12),
-            itemCount: _takhtiTiles.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-              childAspectRatio: 0.92,
-            ),
+          return ListView.separated(
+            padding: const EdgeInsets.all(14),
+            itemCount: lines.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (BuildContext context, int index) {
-              final LessonTileData tile = _takhtiTiles[index];
+              final _LessonLineEntry line = lines[index];
               final bool isSelected =
                   pageIndex == _currentIndex && _activeIndex == index;
-              final bool hideLetter = _isHifzMode &&
+              final bool hideLine = _isHifzMode &&
                   !_revealedIndices.contains(index) &&
                   !isSelected;
 
+              final String preview = <String>[
+                if (line.arabic != null) line.arabic!,
+                if (line.primary != null) line.primary!,
+              ].join(' — ');
+
               return InkWell(
                 borderRadius: BorderRadius.circular(14),
-                onTap: () => _onEntryTap(
-                  index,
-                  previewText: widget.useHindi
-                      ? '${tile.arabic}  —  ${tile.labelHindi}'
-                      : '${tile.arabic}  —  ${tile.labelEnglish}',
-                ),
+                onTap: () => _onEntryTap(index, previewText: preview),
                 child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                   decoration: BoxDecoration(
                     color: isSelected
                         ? Colors.amber.withValues(alpha: 0.35)
@@ -647,28 +528,65 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                     ),
                   ),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      Text(
-                        hideLetter
-                            ? (widget.useHindi ? 'हिफ़्ज़' : 'Hifz')
-                            : (widget.useHindi
-                                ? tile.labelHindi
-                                : tile.labelEnglish),
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: Colors.black87,
-                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Text(
+                            '${index + 1}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: scheme.primary,
+                            ),
+                          ),
+                          if (hideLine)
+                            Text(
+                              widget.useHindi
+                                  ? 'हिफ़्ज़ (छूकर देखें)'
+                                  : 'Hifz (Tap to reveal)',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey,
+                              ),
+                            ),
+                        ],
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        hideLetter ? '؟' : tile.arabic,
-                        style: TextStyle(
-                          fontSize: hideLetter ? 34 : 42,
-                          fontWeight: FontWeight.bold,
-                          color: hideLetter ? Colors.grey : tile.color,
+                      if (line.arabic != null) ...<Widget>[
+                        const SizedBox(height: 6),
+                        Text(
+                          hideLine ? '••••••' : line.arabic!,
+                          textDirection: TextDirection.rtl,
+                          textAlign: TextAlign.right,
+                          style: TextStyle(
+                            fontSize: hideLine ? 24 : 32,
+                            fontWeight: FontWeight.bold,
+                            color: hideLine ? Colors.grey : Colors.black87,
+                          ),
                         ),
-                      ),
+                      ],
+                      if (line.primary != null) ...<Widget>[
+                        const SizedBox(height: 6),
+                        Text(
+                          hideLine ? '••••' : line.primary!,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: hideLine ? Colors.grey : Colors.black87,
+                          ),
+                        ),
+                      ],
+                      if (line.secondary != null && !hideLine) ...<Widget>[
+                        const SizedBox(height: 4),
+                        Text(
+                          line.secondary!,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Colors.black54,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
