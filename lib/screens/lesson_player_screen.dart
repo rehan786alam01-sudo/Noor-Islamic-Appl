@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/lesson_loader.dart';
 import '../models/lesson_item.dart';
 import '../registry/lesson_registry.dart';
+import '../services/audio_player_service.dart';
 
 class CategoryLessonsScreen extends StatelessWidget {
   final LessonCategoryInfo category;
@@ -97,6 +98,14 @@ class _LessonLineEntry {
       (arabic != null && arabic!.trim().isNotEmpty) ||
       (primary != null && primary!.trim().isNotEmpty) ||
       (secondary != null && secondary!.trim().isNotEmpty);
+
+  String get speakText {
+    final String? ar = arabic?.trim();
+    if (ar != null && ar.isNotEmpty) return ar;
+    final String? pr = primary?.trim();
+    if (pr != null && pr.isNotEmpty) return pr;
+    return secondary?.trim() ?? '';
+  }
 }
 
 class LessonPlayerScreen extends StatefulWidget {
@@ -117,6 +126,8 @@ class LessonPlayerScreen extends StatefulWidget {
 
 class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   late final PageController _pageController;
+  final AudioPlayerService _audioService = AudioPlayerService();
+
   late int _currentIndex;
   int? _activeIndex;
   final Set<int> _revealedIndices = <int>{};
@@ -181,6 +192,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   @override
   void dispose() {
     _stopAutoPlay();
+    _audioService.dispose();
     _pageController.dispose();
     super.dispose();
   }
@@ -235,7 +247,6 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
       return;
     }
 
-    // Custom Dart objects / models: try toMap() / toJson() first
     try {
       final dynamic dyn = node as dynamic;
       final dynamic mapVal = _tryInvokeMap(dyn);
@@ -250,7 +261,6 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
       }
     } catch (_) {}
 
-    // Fallback: read common getters on custom objects
     final Map<dynamic, dynamic> extracted = <dynamic, dynamic>{};
     for (final String key in _textKeys) {
       final dynamic val = _tryReadField(node, key);
@@ -417,13 +427,31 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     return null;
   }
 
-  void _onEntryTap(int index, {String? previewText}) {
+  void _playLineAudio(LessonItem lesson, int index, _LessonLineEntry line) {
+    final String text = line.speakText;
+    if (text.isEmpty) return;
+    unawaited(
+      _audioService.playLessonAudio(
+        lessonId: '${lesson.id}_$index',
+        ttsText: text,
+      ),
+    );
+  }
+
+  void _onEntryTap(
+    LessonItem lesson,
+    int index,
+    _LessonLineEntry line, {
+    String? previewText,
+  }) {
     setState(() {
       _activeIndex = index;
       if (_isHifzMode) {
         _revealedIndices.add(index);
       }
     });
+
+    _playLineAudio(lesson, index, line);
 
     if (!mounted || previewText == null || previewText.isEmpty) return;
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
@@ -452,8 +480,9 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
       _isPlaying = true;
       _activeIndex = step;
     });
+    _playLineAudio(currentLesson, step, lines[step]);
 
-    _autoPlayTimer = Timer.periodic(const Duration(milliseconds: 1200), (_) {
+    _autoPlayTimer = Timer.periodic(const Duration(milliseconds: 1400), (_) {
       if (!mounted || token != _playbackToken) return;
 
       final LessonItem activeLesson = widget.lessons[_currentIndex];
@@ -466,16 +495,23 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
       if (step + 1 < activeLines.length) {
         step++;
         setState(() => _activeIndex = step);
+        _playLineAudio(activeLesson, step, activeLines[step]);
       } else if (_isRepeat) {
         step = 0;
         setState(() {
           _activeIndex = step;
           _revealedIndices.clear();
         });
+        _playLineAudio(activeLesson, step, activeLines[step]);
       } else if (_currentIndex < widget.lessons.length - 1) {
         step = 0;
         _goToPage(_currentIndex + 1, keepPlaying: true, token: token);
+        final LessonItem nextLesson = widget.lessons[_currentIndex];
+        final List<_LessonLineEntry> nextLines = _getLinesForLesson(nextLesson);
         setState(() => _activeIndex = step);
+        if (nextLines.isNotEmpty) {
+          _playLineAudio(nextLesson, step, nextLines[step]);
+        }
       } else {
         _stopAutoPlay();
       }
@@ -486,6 +522,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     _playbackToken++;
     _autoPlayTimer?.cancel();
     _autoPlayTimer = null;
+    unawaited(_audioService.stop());
     if (mounted && _isPlaying) {
       setState(() => _isPlaying = false);
     }
@@ -633,7 +670,12 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
 
               return InkWell(
                 borderRadius: BorderRadius.circular(14),
-                onTap: () => _onEntryTap(index, previewText: preview),
+                onTap: () => _onEntryTap(
+                  lesson,
+                  index,
+                  line,
+                  previewText: preview,
+                ),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
